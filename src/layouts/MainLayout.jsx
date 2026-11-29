@@ -5,7 +5,6 @@ import Footer from "../components/layout/Footer";
 function MainLayout() {
     return (
         <div className="app-layout">
-
             <Header />
 
             <main className="main-content">
@@ -13,7 +12,6 @@ function MainLayout() {
             </main>
 
             <Footer />
-
         </div>
     );
 }

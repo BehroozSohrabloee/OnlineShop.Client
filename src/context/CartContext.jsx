@@ -24,10 +24,10 @@ function mapCartResponse(cart) {
     name: item.productName,
     variantName: item.variantName,
     image: item.imageUrl,
-    price: item.unitPrice,
-    originalPrice: item.originalPrice,
-    quantity: item.quantity,
-    stockQuantity: item.stockQuantity,
+    price: Number(item.unitPrice ?? 0),
+    originalPrice: Number(item.originalPrice ?? item.unitPrice ?? 0),
+    quantity: Number(item.quantity ?? 0),
+    stockQuantity: Number(item.stockQuantity ?? 0),
   }));
 }
 
@@ -46,33 +46,50 @@ export function CartProvider({ children }) {
     setCartId(id);
   }, []);
 
-  // دریافت اطلاعات سبد از API
-  const applyCart = useCallback((cart) => {
-    if (!cart) {
-      setCartItems([]);
-      return;
-    }
+  // حذف شناسه ذخیره‌شده سبد خرید
+  const removeSavedCartId = useCallback(() => {
+    localStorage.removeItem(CART_STORAGE_KEY);
+    setCartId(null);
+    setCartItems([]);
+  }, []);
 
+  // اعمال اطلاعات سبد خرید در State
+  const applyCart = useCallback((cart) => {
     setCartItems(mapCartResponse(cart));
   }, []);
+
+  // دریافت اطلاعات سبد خرید از سرور
+  const refreshCart = useCallback(
+    async (id) => {
+      const cart = await cartService.getCart(id);
+      applyCart(cart);
+      return cart;
+    },
+    [applyCart]
+  );
 
   // ایجاد یا دریافت سبد خرید
   const getOrCreateCart = useCallback(async () => {
     if (cartId) {
-      const cart = await cartService.getCart(cartId);
+      await refreshCart(cartId);
       return cartId;
     }
 
     const result = await cartService.createCart();
-    const newCartId = result.cartId ?? result.id;
+
+    const newCartId = result?.cartId ?? result?.id;
 
     if (!newCartId) {
       throw new Error("شناسه سبد خرید از سرور دریافت نشد.");
     }
 
     saveCartId(newCartId);
+
+    // دریافت اطلاعات کامل سبد خرید جدید
+    await refreshCart(newCartId);
+
     return newCartId;
-  }, [cartId, saveCartId]);
+  }, [cartId, refreshCart, saveCartId]);
 
   // بارگذاری اولیه سبد خرید
   useEffect(() => {
@@ -80,6 +97,7 @@ export function CartProvider({ children }) {
 
     async function loadCart() {
       if (!cartId) {
+        setCartItems([]);
         setLoading(false);
         return;
       }
@@ -95,7 +113,7 @@ export function CartProvider({ children }) {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err.message);
+          setError(err.message || "خطا در دریافت سبد خرید");
         }
       } finally {
         if (!cancelled) {
@@ -111,94 +129,169 @@ export function CartProvider({ children }) {
     };
   }, [cartId, applyCart]);
 
+  // اجرای عملیات سبد خرید همراه با مدیریت خطا
+  const executeCartAction = useCallback(async (action) => {
+     return action();
+  }, []);
+
   // افزودن محصول به سبد خرید
-  const addToCart = async (product, variant, quantity = 1) => {
-    if (!variant?.id) {
-      throw new Error("تنوع محصول معتبر نیست.");
-    }
+  const addToCart = useCallback(
+    async (product, variant, quantity = 1) => {
+      return executeCartAction(async () => {
+        if (!variant?.id) {
+          throw new Error("تنوع محصول معتبر نیست.");
+        }
 
-    if (quantity <= 0) {
-      throw new Error("تعداد محصول باید بیشتر از صفر باشد.");
-    }
+        if (!Number.isInteger(quantity) || quantity <= 0) {
+          throw new Error("تعداد محصول باید عددی صحیح و بیشتر از صفر باشد.");
+        }
 
-    const id = await getOrCreateCart();
+        const id = await getOrCreateCart();
 
-    const cart = await cartService.addItem(
-      id,
-      variant.id,
-      quantity
-    );
+        const cart = await cartService.addItem(
+          id,
+          variant.id,
+          quantity
+        );
 
-    applyCart(cart);
-    return cart;
-  };
+        applyCart(cart);
+        return cart;
+      });
+    },
+    [executeCartAction, getOrCreateCart, applyCart]
+  );
 
   // تغییر تعداد محصول
-  const updateQuantity = async (cartItemId, quantity) => {
-    if (quantity <= 0) {
-      return removeFromCart(cartItemId);
-    }
+  const updateQuantity = useCallback(
+    async (cartItemId, quantity) => {
+      return executeCartAction(async () => {
+        if (!cartId) {
+          throw new Error("سبد خریدی برای به‌روزرسانی وجود ندارد.");
+        }
 
-    const cart = await cartService.updateItem(
-      cartId,
-      cartItemId,
-      quantity
-    );
+        if (!Number.isInteger(quantity)) {
+          throw new Error("تعداد محصول معتبر نیست.");
+        }
 
-    applyCart(cart);
-  };
+        if (quantity <= 0) {
+          const cart = await cartService.removeItem(
+            cartId,
+            cartItemId
+          );
+
+          applyCart(cart);
+          return cart;
+        }
+
+        const cart = await cartService.updateItem(
+          cartId,
+          cartItemId,
+          quantity
+        );
+
+        applyCart(cart);
+        return cart;
+      });
+    },
+    [cartId, executeCartAction, applyCart]
+  );
 
   // حذف محصول
-  const removeFromCart = async (cartItemId) => {
-    const cart = await cartService.removeItem(
-      cartId,
-      cartItemId
-    );
+  const removeFromCart = useCallback(
+    async (cartItemId) => {
+      return executeCartAction(async () => {
+        if (!cartId) {
+          throw new Error("سبد خریدی برای حذف محصول وجود ندارد.");
+        }
 
-    applyCart(cart);
-  };
+        const cart = await cartService.removeItem(
+          cartId,
+          cartItemId
+        );
 
-  // خالی کردن سبد
-  const clearCart = async () => {
-    const cart = await cartService.clearCart(cartId);
-    applyCart(cart);
-  };
+        applyCart(cart);
+        return cart;
+      });
+    },
+    [cartId, executeCartAction, applyCart]
+  );
 
+  // خالی کردن سبد خرید
+  const clearCart = useCallback(async () => {
+    return executeCartAction(async () => {
+      if (!cartId) {
+        setCartItems([]);
+        return;
+      }
+
+      const cart = await cartService.clearCart(cartId);
+
+      applyCart(cart);
+      return cart;
+    });
+  }, [cartId, executeCartAction, applyCart]);
+
+  // تعداد کل محصولات
   const totalItems = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
+    () =>
+      cartItems.reduce(
+        (sum, item) => sum + item.quantity,
+        0
+      ),
     [cartItems]
   );
 
+  // مبلغ کل سبد خرید
   const totalPrice = useMemo(
-    () => cartItems.reduce(
-      (sum, item) => sum + item.price * item.quantity,
-      0
-    ),
+    () =>
+      cartItems.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+      ),
     [cartItems]
   );
 
+  // مجموع تخفیف
   const totalDiscount = useMemo(
-    () => cartItems.reduce(
-      (sum, item) =>
-        sum + (item.originalPrice - item.price) * item.quantity,
-      0
-    ),
+    () =>
+      cartItems.reduce(
+        (sum, item) =>
+          sum +
+          Math.max(0, item.originalPrice - item.price) *
+            item.quantity,
+        0
+      ),
     [cartItems]
   );
 
-  const value = {
-    cartId,
-    cartItems,
-    loading,
-    error,
-    addToCart,
-    updateQuantity,
-    removeFromCart,
-    clearCart,
-    totalItems,
-    totalPrice,
-    totalDiscount,
-  };
+  const value = useMemo(
+    () => ({
+      cartId,
+      cartItems,
+      loading,
+      error,
+      addToCart,
+      updateQuantity,
+      removeFromCart,
+      clearCart,
+      totalItems,
+      totalPrice,
+      totalDiscount,
+    }),
+    [
+      cartId,
+      cartItems,
+      loading,
+      error,
+      addToCart,
+      updateQuantity,
+      removeFromCart,
+      clearCart,
+      totalItems,
+      totalPrice,
+      totalDiscount,
+    ]
+  );
 
   return (
     <CartContext.Provider value={value}>

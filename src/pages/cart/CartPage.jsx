@@ -1,8 +1,9 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Trash2, ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
+
 import { useCart } from "../../context/CartContext";
+import CartItem from "../../components/cart/CartItem";
 
 export default function CartPage() {
   const {
@@ -10,7 +11,9 @@ export default function CartPage() {
     removeFromCart,
     updateQuantity,
     clearCart,
+    totalItems,
     totalPrice,
+    totalDiscount,
     loading,
     error,
   } = useCart();
@@ -21,13 +24,6 @@ export default function CartPage() {
   const formatPrice = (price) =>
     new Intl.NumberFormat("fa-IR").format(price) + " تومان";
 
-  const originalTotal = cartItems.reduce(
-    (sum, item) => sum + item.originalPrice * item.quantity,
-    0
-  );
-
-  const totalDiscount = originalTotal - totalPrice;
-
   // اجرای امن عملیات سبد خرید
   const handleCartAction = async (action) => {
     try {
@@ -36,12 +32,15 @@ export default function CartPage() {
 
       await action();
     } catch (err) {
-      setActionError(err.message || "خطا در انجام عملیات سبد خرید");
+      setActionError(
+        err.message || "خطا در انجام عملیات سبد خرید"
+      );
     } finally {
       setActionLoading(false);
     }
   };
 
+  // نمایش وضعیت بارگذاری
   if (loading) {
     return (
       <div className="cart-page">
@@ -50,14 +49,20 @@ export default function CartPage() {
     );
   }
 
+  // نمایش خطای دریافت اولیه سبد
   if (error) {
     return (
       <div className="cart-page">
         <p className="error-message">{error}</p>
+
+        <Link to="/products" className="continue-shopping">
+          بازگشت به محصولات
+        </Link>
       </div>
     );
   }
 
+  // سبد خرید خالی
   if (cartItems.length === 0) {
     return (
       <div className="cart-page cart-empty">
@@ -66,6 +71,10 @@ export default function CartPage() {
         <h1>سبد خرید شما خالی است</h1>
 
         <p>هنوز محصولی به سبد خرید خود اضافه نکرده‌اید.</p>
+
+        {actionError && (
+          <p className="error-message">{actionError}</p>
+        )}
 
         <Link to="/products" className="continue-shopping">
           مشاهده محصولات
@@ -78,7 +87,7 @@ export default function CartPage() {
     <div className="cart-page">
       <div className="cart-header">
         <h1>سبد خرید</h1>
-        <span>{cartItems.length} محصول</span>
+        <span>{totalItems} عدد محصول</span>
       </div>
 
       {actionError && (
@@ -88,94 +97,33 @@ export default function CartPage() {
       <div className="cart-layout">
         <div className="cart-items">
           {cartItems.map((item) => (
-            <div className="cart-item" key={item.cartItemId}>
-              <img
-                src={item.image}
-                alt={item.name}
-                className="cart-item-image"
-              />
-
-              <div className="cart-item-info">
-                <h3>{item.name}</h3>
-
-                <p>تنوع: {item.variantName}</p>
-
-                <div className="cart-item-prices">
-                  <strong>{formatPrice(item.price)}</strong>
-
-                  {item.originalPrice > item.price && (
-                    <del>{formatPrice(item.originalPrice)}</del>
-                  )}
-                </div>
-
-                <div className="cart-quantity">
-                  <button
-                    onClick={() =>
-                      handleCartAction(() =>
-                        updateQuantity(
-                          item.cartItemId,
-                          item.quantity - 1
-                        )
-                      )
-                    }
-                    disabled={actionLoading || item.quantity <= 1}
-                  >
-                    -
-                  </button>
-
-                  <span>{item.quantity}</span>
-
-                  <button
-                    onClick={() =>
-                      handleCartAction(() =>
-                        updateQuantity(
-                          item.cartItemId,
-                          item.quantity + 1
-                        )
-                      )
-                    }
-                    disabled={
-                      actionLoading ||
-                      item.quantity >= item.stockQuantity
-                    }
-                  >
-                    +
-                  </button>
-                </div>
-
-                <p className="cart-stock">
-                  موجودی: {item.stockQuantity} عدد
-                </p>
-              </div>
-
-              <div className="cart-item-actions">
-                <strong>
-                  {formatPrice(item.price * item.quantity)}
-                </strong>
-
-                <button
-                  className="remove-cart-item"
-                  onClick={() =>
-                    handleCartAction(() =>
-                      removeFromCart(item.cartItemId)
-                    )
-                  }
-                  disabled={actionLoading}
-                  aria-label="حذف محصول"
-                >
-                  <Trash2 size={18} />
-                  حذف
-                </button>
-              </div>
-            </div>
+            <CartItem
+              key={item.cartItemId}
+              item={item}
+              actionLoading={actionLoading}
+              formatPrice={formatPrice}
+              onUpdateQuantity={(cartItemId, quantity) =>
+                handleCartAction(() =>
+                  updateQuantity(cartItemId, quantity)
+                )
+              }
+              onRemove={(cartItemId) =>
+                handleCartAction(() =>
+                  removeFromCart(cartItemId)
+                )
+              }
+            />
           ))}
 
           <button
+            type="button"
             className="clear-cart-button"
             onClick={() => handleCartAction(clearCart)}
             disabled={actionLoading}
           >
-            {actionLoading ? "در حال انجام..." : "خالی کردن سبد خرید"}
+            {actionLoading
+              ? "در حال انجام..."
+              : "خالی کردن سبد خرید"}
           </button>
         </div>
 
@@ -184,7 +132,9 @@ export default function CartPage() {
 
           <div className="summary-row">
             <span>مبلغ کالاها</span>
-            <span>{formatPrice(originalTotal)}</span>
+            <span>
+              {formatPrice(totalPrice + totalDiscount)}
+            </span>
           </div>
 
           <div className="summary-row discount">
@@ -197,7 +147,11 @@ export default function CartPage() {
             <strong>{formatPrice(totalPrice)}</strong>
           </div>
 
-          <button className="checkout-button" disabled>
+          <button
+            type="button"
+            className="checkout-button"
+            disabled
+          >
             ادامه فرایند خرید
           </button>
 

@@ -114,7 +114,7 @@ function ProductsPage() {
                 //     )
                 // );
             } catch (err) {
-                if (err.name !== "AbortError") {
+                if (!controller.signal.aborted) {
                     setError(err.message || "خطا در دریافت محصولات");
                 }
             } finally {

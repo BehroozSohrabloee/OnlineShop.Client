@@ -1,70 +1,68 @@
 
-const API_BASE_URL = "https://localhost:7222/api/cart";
+import axiosInstance from "./axiosInstance";
 
+async function request(config) {
+    try {
+        const response = await axiosInstance.request(config);
+        return response.data;
+    } catch (error) {
+        const message =
+            error.response?.data?.message ??
+            error.response?.data?.title ??
+            error.message ??
+            "خطا در ارتباط با سرور";
 
-async function request(url, options = {}) {
-  const response = await fetch(url, {
-    ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
-  });
-
-  if (!response.ok) {
-    const error = await response.json().catch(() => null);
-
-    throw new Error(
-      error?.message || "خطا در ارتباط با سرور"
-    );
-  }
-
-  return response.json();
+        throw new Error(message);
+    }
 }
 
 export const cartService = {
-  async createCart() {
-    return request(API_BASE_URL, {
-      method: "POST",
-    });
-  },
+    async createCart() {
+        return request({
+            method: "POST",
+            url: "/cart",
+        });
+    },
 
-  async getCart(cartId) {
-    return request(`${API_BASE_URL}/${cartId}`);
-  },
+    async getCart(cartId) {
+        return request({
+            method: "GET",
+            url: `/cart/${encodeURIComponent(cartId)}`,
+        });
+    },
 
-  async addItem(cartId, productVariantId, quantity) {
-    return request(`${API_BASE_URL}/${cartId}/items`, {
-      method: "POST",
-      body: JSON.stringify({
-        productVariantId,
-        quantity,
-      }),
-    });
-  },
+    async addItem(cartId, productVariantId, quantity) {
+        return request({
+            method: "POST",
+            url: `/cart/${encodeURIComponent(cartId)}/items`,
+            data: {
+                productVariantId,
+                quantity,
+            },
+        });
+    },
 
-  async updateItem(cartId, cartItemId, quantity) {
-    return request(
-      `${API_BASE_URL}/${cartId}/items/${cartItemId}`,
-      {
-        method: "PUT",
-        body: JSON.stringify({ quantity }),
-      }
-    );
-  },
+    async updateItem(cartId, cartItemId, quantity) {
+        return request({
+            method: "PUT",
+            url: `/cart/${encodeURIComponent(cartId)}/items/${encodeURIComponent(cartItemId)}`,
+            data: {
+                quantity,
+            },
+        });
+    },
 
-  async removeItem(cartId, cartItemId) {
-    return request(
-      `${API_BASE_URL}/${cartId}/items/${cartItemId}`,
-      {
-        method: "DELETE",
-      }
-    );
-  },
+    async removeItem(cartId, cartItemId) {
+        return request({
+            method: "DELETE",
+            url: `/cart/${encodeURIComponent(cartId)}/items/${encodeURIComponent(cartItemId)}`,
+        });
+    },
 
-  async clearCart(cartId) {
-    return request(`${API_BASE_URL}/${cartId}/items`, {
-      method: "DELETE",
-    });
-  },
+    async clearCart(cartId) {
+        return request({
+            method: "DELETE",
+            url: `/cart/${encodeURIComponent(cartId)}/items`,
+        });
+    },
 };
