@@ -40,3 +40,23 @@ export const getProductById = async (
 
     return response.data;
 };
+
+
+export const createProduct = async (productData) => {
+    const response = await axiosInstance.post("/Products", productData);
+    return response.data;
+};
+
+export const updateProduct = async (productId, productData) => {
+    if (!productId) {
+        throw new Error("شناسه کالا معتبر نیست.");
+    }
+
+    const response = await axiosInstance.put(
+        `/Products/${encodeURIComponent(productId)}`,
+        productData
+    );
+
+    return response.data;
+};
+

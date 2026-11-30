@@ -20,6 +20,7 @@ function ProductsPage() {
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [reloadKey, setReloadKey] = useState(0);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -32,90 +33,63 @@ function ProductsPage() {
                 const sortOptions = {
                     default: {
                         sortBy: "CreatedAt",
-                        sortDescending: true
+                        sortDescending: true,
                     },
                     "price-asc": {
                         sortBy: "Price",
-                        sortDescending: false
+                        sortDescending: false,
                     },
                     "price-desc": {
                         sortBy: "Price",
-                        sortDescending: true
+                        sortDescending: true,
                     },
                     name: {
                         sortBy: "Name",
-                        sortDescending: false
-                    }
+                        sortDescending: false,
+                    },
                 };
 
                 const sorting = sortOptions[sortBy] ?? sortOptions.default;
 
-                const response = await getProducts({
-                    pageNumber: currentPage, pageSize: PAGE_SIZE, searchTerm, ...sorting, signal: controller.signal
-                });
+                const response = await getProducts(
+                    {
+                        pageNumber: currentPage,
+                        pageSize: PAGE_SIZE,
+                        searchTerm,
+                        ...sorting,
+                    },
+                    {
+                        signal: controller.signal,
+                    }
+                );
 
-                // // پشتیبانی از ساختار Result و PagedResult
-                // const result = response.value ?? response.data ?? response;
-                // const pageData = result.value ?? result.data ?? result;
+                if (controller.signal.aborted) return;
 
-                // if (response.isSuccess === false || result.isSuccess === false) {
-                //     throw new Error(
-                //         response.error?.message ??
-                //         result.error?.message ??
-                //         "دریافت محصولات ناموفق بود."
-                //     );
-                // }
-
-                // const items = pageData.items ?? pageData.Items ?? [];
-
-                // دریافت مستقیم اطلاعات صفحه‌بندی‌شده از API
                 const items = response.items ?? [];
 
                 const mappedProducts = items.map((product) => ({
                     ...product,
                     category: product.categoryName,
                     image: product.primaryImageUrl,
-                    variantId: product.defaultVariantId
+                    variantId: product.defaultVariantId,
                 }));
 
                 setProducts(mappedProducts);
-
                 setTotalCount(response.totalCount ?? items.length);
 
                 setTotalPages(
                     response.totalPages ??
-                    Math.ceil((response.totalCount ?? items.length) / PAGE_SIZE)
+                    Math.ceil(
+                        (response.totalCount ?? items.length) / PAGE_SIZE
+                    )
                 );
-
-                // const mappedProducts = items.map((product) => ({
-                //     ...product,
-                //     id: product.id,
-                //     name: product.name,
-                //     category: product.categoryName,
-                //     image: product.primaryImageUrl,
-                //     price: product.price ?? 0,
-                //     discountPrice: product.discountPrice,
-                //     stockQuantity: product.stockQuantity,
-                //     variantId: product.defaultVariantId
-                // }));
-
-                // setProducts(mappedProducts);
-                // setTotalCount(
-                //     pageData.totalCount ??
-                //     pageData.TotalCount ??
-                //     items.length
-                // );
-                // setTotalPages(
-                //     pageData.totalPages ??
-                //     pageData.TotalPages ??
-                //     Math.ceil(
-                //         (pageData.totalCount ?? pageData.TotalCount ?? items.length)
-                //         / PAGE_SIZE
-                //     )
-                // );
             } catch (err) {
                 if (!controller.signal.aborted) {
-                    setError(err.message || "خطا در دریافت محصولات");
+                    setError(
+                        err.response?.data?.message ||
+                        err.message ||
+                        "خطا در دریافت محصولات"
+                    );
                 }
             } finally {
                 if (!controller.signal.aborted) {
@@ -127,7 +101,7 @@ function ProductsPage() {
         fetchProducts();
 
         return () => controller.abort();
-    }, [searchTerm, currentPage, sortBy]);
+    }, [searchTerm, currentPage, sortBy, reloadKey]);
 
     const handleSearchChange = (value) => {
         setSearchTerm(value);
@@ -193,7 +167,12 @@ function ProductsPage() {
                     <PackageSearch size={55} />
                     <h2>دریافت محصولات با خطا مواجه شد</h2>
                     <p>{error}</p>
-                    <button onClick={() => setCurrentPage(1)}>
+
+                    <button
+                        onClick={() =>
+                            setReloadKey((current) => current + 1)
+                        }
+                    >
                         تلاش مجدد
                     </button>
                 </div>
@@ -213,6 +192,7 @@ function ProductsPage() {
                     <p>
                         عبارت جستجو یا فیلترهای انتخابی را تغییر دهید.
                     </p>
+
                     <button onClick={clearFilters}>
                         پاک کردن فیلترها
                     </button>
@@ -221,10 +201,11 @@ function ProductsPage() {
 
             {!loading && !error && totalPages > 1 && (
                 <div className="pagination">
-
                     <button
                         disabled={currentPage === 1}
-                        onClick={() => setCurrentPage((page) => page - 1)}
+                        onClick={() =>
+                            setCurrentPage((page) => page - 1)
+                        }
                     >
                         قبلی
                     </button>
@@ -235,7 +216,9 @@ function ProductsPage() {
                     ).map((page) => (
                         <button
                             key={page}
-                            className={currentPage === page ? "active" : ""}
+                            className={
+                                currentPage === page ? "active" : ""
+                            }
                             onClick={() => setCurrentPage(page)}
                         >
                             {page}
@@ -244,14 +227,14 @@ function ProductsPage() {
 
                     <button
                         disabled={currentPage === totalPages}
-                        onClick={() => setCurrentPage((page) => page + 1)}
+                        onClick={() =>
+                            setCurrentPage((page) => page + 1)
+                        }
                     >
                         بعدی
                     </button>
-
                 </div>
             )}
-
         </div>
     );
 }

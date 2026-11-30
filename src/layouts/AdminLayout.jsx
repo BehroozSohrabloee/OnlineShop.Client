@@ -18,20 +18,13 @@ function AdminLayout() {
     return (
         <div className="admin-layout">
 
-            <AdminSidebar
-                isOpen={sidebarOpen}
-                onNavigate={closeSidebar}
-            />
+            <AdminSidebar isOpen={sidebarOpen} onNavigate={closeSidebar} />
 
             <div className="admin-main">
 
-                <AdminHeader
-                    onMenuClick={toggleSidebar}
-                />
+                <AdminHeader onMenuClick={toggleSidebar} />
 
-                <main className="admin-content">
-                    <Outlet />
-                </main>
+                <main className="admin-content">                    <Outlet />                </main>
 
             </div>
 

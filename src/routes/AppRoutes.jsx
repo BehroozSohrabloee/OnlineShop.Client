@@ -1,97 +1,51 @@
+
 import { Routes, Route } from "react-router-dom";
 
+// Layouts
 import MainLayout from "../layouts/MainLayout";
 import AdminLayout from "../layouts/AdminLayout";
 
+// Admin authentication
+import AdminRoute from "./AdminRoute";
+import LoginPage from "../pages/admin/LoginPage";
+
+// Store pages
 import HomePage from "../pages/home/HomePage";
 import ProductsPage from "../pages/products/ProductsPage";
-import CategoriesPage from "../pages/categories/CategoriesPage";
-import NotFoundPage from "../pages/not-found/NotFoundPage";
 import ProductDetailsPage from "../pages/products/ProductDetailsPage";
+import CategoriesStorePage from "../pages/categories/CategoriesPage";
 import CartPage from "../pages/cart/CartPage";
+import NotFoundPage from "../pages/not-found/NotFoundPage";
 
+// Admin pages
 import DashboardPage from "../pages/admin/DashboardPage";
-import AdminSectionPage from "../pages/admin/AdminSectionPage";
+import CategoriesPage from "../pages/admin/CategoriesPage";
+import AdminProductsPage from "../pages/admin/ProductsPage";
+import AttributesPage from "../pages/admin/attributes/AttributesPage";
 
 function AppRoutes() {
     return (
         <Routes>
-
-            {/* Store Routes */}
+            {/* Admin login */}
+            <Route path="/admin/login" element={<LoginPage />} />
+            {/* Store routes */}
             <Route element={<MainLayout />}>
                 <Route path="/" element={<HomePage />} />
-
                 <Route path="/products" element={<ProductsPage />} />
-
-                <Route path="/categories" element={<CategoriesPage />} />
-
-                <Route
-                    path="/products/:productId"
-                    element={<ProductDetailsPage />}
-                />
-
+                <Route path="/products/:productId" element={<ProductDetailsPage />} />
+                <Route path="/categories" element={<CategoriesStorePage />} />
                 <Route path="/cart" element={<CartPage />} />
             </Route>
 
-            {/* Admin Routes */}
-            <Route path="/admin" element={<AdminLayout />}>
-
+            {/* Protected admin routes */}
+            <Route path="/admin" element={<AdminRoute>                        <AdminLayout />                    </AdminRoute>}            >
                 <Route index element={<DashboardPage />} />
-
-                <Route
-                    path="categories"
-                    element={
-                        <AdminSectionPage
-                            title="مدیریت دسته‌بندی‌ها"
-                            description="ایجاد، ویرایش و مدیریت دسته‌بندی‌های فروشگاه"
-                        />
-                    }
-                />
-
-                <Route
-                    path="products"
-                    element={
-                        <AdminSectionPage
-                            title="مدیریت کالاها"
-                            description="ثبت و مدیریت کالاهای فروشگاه"
-                        />
-                    }
-                />
-
-                <Route
-                    path="attributes"
-                    element={
-                        <AdminSectionPage
-                            title="مدیریت ویژگی‌ها"
-                            description="تعریف ویژگی‌ها و گزینه‌های کالاها"
-                        />
-                    }
-                />
-
-                <Route
-                    path="variants"
-                    element={
-                        <AdminSectionPage
-                            title="مدیریت واریانت‌ها"
-                            description="مدیریت قیمت، موجودی و تنوع کالاها"
-                        />
-                    }
-                />
-
-                <Route
-                    path="images"
-                    element={
-                        <AdminSectionPage
-                            title="مدیریت تصاویر"
-                            description="مدیریت تصاویر کالاها و واریانت‌ها"
-                        />
-                    }
-                />
-
+                <Route path="categories" element={<CategoriesPage />} />
+                <Route path="products" element={<AdminProductsPage />} />
+                <Route path="attributes" element={<AttributesPage />} />
             </Route>
-
+            {/* 404 */}
             <Route path="*" element={<NotFoundPage />} />
-
         </Routes>
     );
 }
