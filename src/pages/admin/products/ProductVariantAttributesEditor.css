@@ -1,0 +1,204 @@
+
+.admin-variant-attributes {
+    margin-top: 24px;
+    padding: 20px;
+    border: 1px solid var(--admin-border, #e5e7eb);
+    border-radius: 12px;
+    background: var(--admin-card-bg, #fff);
+}
+
+.admin-variant-attributes__heading {
+    margin-bottom: 18px;
+}
+
+.admin-variant-attributes__heading h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.admin-variant-attributes__heading p {
+    margin: 0;
+    color: #777;
+    font-size: 13px;
+}
+
+.admin-variant-attributes__list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.admin-variant-attributes__card {
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fafafa;
+}
+
+.admin-variant-attributes__card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.admin-variant-attributes__card-heading h4 {
+    margin: 0 0 5px;
+    font-size: 14px;
+}
+
+.admin-variant-attributes__card-heading span {
+    color: #777;
+    font-size: 12px;
+}
+
+.admin-variant-attributes__default {
+    padding: 4px 9px;
+    border-radius: 20px;
+    background: #e0efff;
+    color: #1762a5 !important;
+}
+
+.admin-variant-attributes__rows {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.admin-variant-attribute {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #fff;
+}
+
+.admin-variant-attribute__name {
+    min-width: 90px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-variant-attribute__editor {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 8px;
+    min-width: 0;
+}
+
+.admin-variant-attribute__editor select,
+.admin-variant-attribute__editor input,
+.admin-variant-attributes__add > select {
+    min-width: 0;
+    width: 100%;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #fff;
+    color: #333;
+    font: inherit;
+    font-size: 13px;
+}
+
+.admin-variant-attribute__editor button,
+.admin-variant-attribute__delete,
+.admin-variant-attribute__cancel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 11px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.admin-variant-attribute__save {
+    background: #e8f2ff;
+    color: #1762a5;
+}
+
+.admin-variant-attribute__delete {
+    flex-shrink: 0;
+    background: #fff0f0;
+    color: #c62828;
+}
+
+.admin-variant-attribute__cancel {
+    background: #eee;
+    color: #555;
+}
+
+.admin-variant-attributes__add {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px dashed #d1d5db;
+}
+
+.admin-variant-attributes__empty {
+    margin: 8px 0;
+    color: #888;
+    font-size: 13px;
+}
+
+.admin-variant-attributes__message {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.admin-variant-attributes__message.error {
+    background: #fff0f0;
+    color: #c62828;
+}
+
+.admin-variant-attributes__message.success {
+    background: #eaf7ed;
+    color: #237a37;
+}
+
+.admin-variant-attributes__loading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 20px;
+    color: #777;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    .admin-variant-attributes {
+        padding: 14px;
+    }
+
+    .admin-variant-attribute {
+        flex-wrap: wrap;
+    }
+
+    .admin-variant-attribute__name {
+        width: 100%;
+    }
+
+    .admin-variant-attribute__editor {
+        flex-basis: calc(100% - 45px);
+        flex-wrap: wrap;
+    }
+
+    .admin-variant-attribute__editor select,
+    .admin-variant-attribute__editor input {
+        flex-basis: 100%;
+    }
+}

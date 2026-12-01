@@ -6,9 +6,11 @@ import {
     createProduct,
     getProductById,
     updateProduct,
-} from "../../services/api/productService";
+} from "../../../services/api/productService";
 
-import { getCategories } from "../../services/api/categoryService";
+import { getCategories } from "../../../services/api/categoryService";
+import ProductAttributesEditor from "./ProductAttributesEditor";
+import ProductVariantAttributesEditor from "./ProductVariantAttributesEditor";
 
 const initialForm = {
     name: "",
@@ -33,6 +35,9 @@ function ProductFormModal({ product, onClose, onSuccess }) {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    const [productAttributes, setProductAttributes] = useState([]);
+
+    const [productVariants, setProductVariants] = useState([]);
 
     useEffect(() => {
         let cancelled = false;
@@ -50,17 +55,12 @@ function ProductFormModal({ product, onClose, onSuccess }) {
 
                 if (isEdit) {
                     const data = await getProductById(product.id);
+                    setProductAttributes(data.attributes ?? []);
+                    setProductVariants(data.variants ?? []);
 
                     if (cancelled) return;
 
                     setForm({
-                        name: data.name ?? "",
-                        slug: data.slug ?? "",
-                        description: data.description ?? "",
-                        shortDescription: data.shortDescription ?? "",
-                        categoryId: data.categoryId ?? "",
-                        isActive: data.isActive ?? true,
-                        isFeatured: data.isFeatured ?? false,
                         ...initialForm,
                         name: data.name ?? "",
                         slug: data.slug ?? "",
@@ -316,6 +316,20 @@ function ProductFormModal({ product, onClose, onSuccess }) {
                                     />
                                 </label>
                             </div>
+
+                             {isEdit && (
+                                <ProductAttributesEditor
+                                    productId={product.id}
+                                    initialAttributes={productAttributes}
+                                />
+                            )}
+
+                                {isEdit && (
+                                    <ProductVariantAttributesEditor
+                                        productId={product.id}
+                                        variants={productVariants}
+                                    />
+                                )}
 
                             <div className="admin-product-form__switches">
                                 <label>

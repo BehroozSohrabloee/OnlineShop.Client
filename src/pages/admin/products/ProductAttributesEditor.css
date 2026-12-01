@@ -1,0 +1,198 @@
+
+.admin-product-attributes {
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.admin-product-attributes__heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+}
+
+.admin-product-attributes__heading h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.admin-product-attributes__heading p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.admin-product-attributes__loading,
+.admin-product-attributes__empty,
+.admin-product-attributes__notice {
+    padding: 18px;
+    border-radius: 10px;
+    background: #f9fafb;
+    color: #6b7280;
+    font-size: 13px;
+    text-align: center;
+}
+
+.admin-product-attributes__loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+}
+
+.admin-product-attributes__notice {
+    margin-bottom: 16px;
+    background: #fffbeb;
+    color: #92400e;
+}
+
+.admin-product-attributes__message {
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.admin-product-attributes__message.is-error {
+    color: #b91c1c;
+    background: #fef2f2;
+}
+
+.admin-product-attributes__message.is-success {
+    color: #166534;
+    background: #f0fdf4;
+}
+
+.admin-product-attributes__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.admin-product-attributes__item {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid #e5e7eb;
+    border-radius: 11px;
+    background: #fff;
+}
+
+.admin-product-attributes__item-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.admin-product-attributes__item-heading > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.admin-product-attributes__item-heading strong {
+    color: #374151;
+    font-size: 14px;
+}
+
+.admin-product-attributes__assigned {
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 11px;
+}
+
+.admin-product-attributes__field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 13px;
+}
+
+.admin-product-attributes__field > span {
+    color: #4b5563;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.admin-product-attributes__field input,
+.admin-product-attributes__field select {
+    width: 100%;
+    min-height: 40px;
+    padding: 8px 11px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    outline: none;
+    background: #fff;
+    color: #374151;
+    font: inherit;
+    font-size: 13px;
+}
+
+.admin-product-attributes__field input:focus,
+.admin-product-attributes__field select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgb(99 102 241 / 10%);
+}
+
+.admin-product-attributes__actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 8px;
+}
+
+.admin-product-attributes__actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 36px;
+    padding: 7px 13px;
+    border: 0;
+    border-radius: 7px;
+    background: #4f46e5;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.admin-product-attributes__actions button:hover:not(:disabled) {
+    background: #4338ca;
+}
+
+.admin-product-attributes__actions button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.admin-product-attributes__delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    border: 0;
+    border-radius: 6px;
+    background: #fef2f2;
+    color: #dc2626;
+    font: inherit;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.admin-product-attributes__delete:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+    .admin-product-attributes__list {
+        grid-template-columns: 1fr;
+    }
+}

@@ -11,7 +11,7 @@ import {
     Pencil,
 } from "lucide-react";
 
-import { getProducts } from "../../services/api/productService";
+import { getProducts } from "../../../services/api/productService";
 import ProductFormModal from "./ProductFormModal";
 
 import "./ProductsPage.css";

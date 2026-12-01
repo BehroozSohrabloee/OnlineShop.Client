@@ -7,7 +7,7 @@ import AdminLayout from "../layouts/AdminLayout";
 
 // Admin authentication
 import AdminRoute from "./AdminRoute";
-import LoginPage from "../pages/admin/LoginPage";
+import LoginPage from "../pages/admin/login/LoginPage";
 
 // Store pages
 import HomePage from "../pages/home/HomePage";
@@ -18,9 +18,9 @@ import CartPage from "../pages/cart/CartPage";
 import NotFoundPage from "../pages/not-found/NotFoundPage";
 
 // Admin pages
-import DashboardPage from "../pages/admin/DashboardPage";
-import CategoriesPage from "../pages/admin/CategoriesPage";
-import AdminProductsPage from "../pages/admin/ProductsPage";
+import DashboardPage from "../pages/admin/dashboard/DashboardPage";
+import CategoriesPage from "../pages/admin/categories/CategoriesPage";
+import AdminProductsPage from "../pages/admin/products/ProductsPage";
 import AttributesPage from "../pages/admin/attributes/AttributesPage";
 
 function AppRoutes() {

@@ -19,12 +19,9 @@ import {
     XCircle,
 } from "lucide-react";
 
-import {
-    getCategories,
-    deleteCategory,
-} from "../../services/api/categoryService";
+import { getCategories, deleteCategory } from "../../../services/api/categoryService";
 
-import CategoryFormModal from "../categories/CategoryFormModal";
+import CategoryFormModal from "../../categories/CategoryFormModal";
 
 function CategoriesPage() {
     const [categories, setCategories] = useState([]);
