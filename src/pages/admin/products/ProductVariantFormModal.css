@@ -1,0 +1,192 @@
+
+.admin-variant-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+    direction: rtl;
+}
+
+.admin-variant-modal {
+    width: 100%;
+    max-width: 650px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--admin-card-bg, #fff);
+    color: var(--admin-text, #1f2937);
+    border-radius: 14px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+}
+
+.admin-variant-modal__header,
+.admin-variant-modal__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+}
+
+.admin-variant-modal__header {
+    border-bottom: 1px solid var(--admin-border, #e5e7eb);
+}
+
+.admin-variant-modal__header h3 {
+    margin: 0;
+    font-size: 17px;
+}
+
+.admin-variant-modal__body {
+    padding: 22px;
+}
+
+.admin-variant-icon-button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.admin-variant-icon-button:hover {
+    background: var(--admin-hover-bg, #f3f4f6);
+}
+
+.admin-variant-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.admin-variant-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.admin-variant-field label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-variant-field input {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 11px;
+    border: 1px solid var(--admin-border, #d1d5db);
+    border-radius: 8px;
+    background: var(--admin-input-bg, #fff);
+    color: inherit;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.admin-variant-field input:focus {
+    outline: none;
+    border-color: var(--admin-primary, #2563eb);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.admin-variant-field small {
+    color: var(--admin-muted, #6b7280);
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+.admin-variant-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 20px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.admin-variant-checkbox input {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--admin-primary, #2563eb);
+}
+
+.admin-variant-hint {
+    margin: 15px 0 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--admin-hover-bg, #f3f4f6);
+    color: var(--admin-muted, #6b7280);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+.admin-variant-error {
+    margin-bottom: 16px;
+    padding: 11px 13px;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    background: #fef2f2;
+    color: #b91c1c;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.admin-variant-modal__footer {
+    justify-content: flex-start;
+    border-top: 1px solid var(--admin-border, #e5e7eb);
+}
+
+.admin-variant-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 39px;
+    padding: 8px 16px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.admin-variant-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.admin-variant-btn--primary {
+    background: var(--admin-primary, #2563eb);
+    color: #fff;
+}
+
+.admin-variant-btn--primary:hover:not(:disabled) {
+    filter: brightness(0.92);
+}
+
+.admin-variant-btn--secondary {
+    border-color: var(--admin-border, #d1d5db);
+    background: transparent;
+    color: inherit;
+}
+
+@media (max-width: 600px) {
+    .admin-variant-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-variant-modal-backdrop {
+        padding: 10px;
+    }
+
+    .admin-variant-modal__body {
+        padding: 16px;
+    }
+}
