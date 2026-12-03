@@ -5,6 +5,7 @@ import { PackageSearch } from "lucide-react";
 import ProductCard from "../../components/ui/ProductCard";
 import ProductFilters from "../../components/ui/ProductFilters";
 import { getProducts } from "../../services/api/productService";
+import { resolveImageUrl } from "../../utils/imageUrl";
 
 const PAGE_SIZE = 8;
 
@@ -70,7 +71,7 @@ function ProductsPage() {
                 const mappedProducts = items.map((product) => ({
                     ...product,
                     category: product.categoryName,
-                    image: product.primaryImageUrl,
+                    image: resolveImageUrl(product.primaryImageUrl),
                     variantId: product.defaultVariantId,
                 }));
 

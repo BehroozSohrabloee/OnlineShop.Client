@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { cartService } from "../services/api/cartService";
+import { resolveImageUrl } from "../utils/imageUrl";
 
 const CartContext = createContext(null);
 
@@ -23,7 +24,7 @@ function mapCartResponse(cart) {
     variantId: item.productVariantId,
     name: item.productName,
     variantName: item.variantName,
-    image: item.imageUrl,
+     image: resolveImageUrl(item.imageUrl),
     price: Number(item.unitPrice ?? 0),
     originalPrice: Number(item.originalPrice ?? item.unitPrice ?? 0),
     quantity: Number(item.quantity ?? 0),

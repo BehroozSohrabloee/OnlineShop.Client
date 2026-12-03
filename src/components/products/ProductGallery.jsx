@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ImageOff } from "lucide-react";
 
 function ProductGallery({ images, productName }) {
     const [selectedImage, setSelectedImage] = useState(0);
+    
+    useEffect(() => {
+        setSelectedImage(0);
+    }, [images]);
 
     if (!images || images.length === 0) {
         return (

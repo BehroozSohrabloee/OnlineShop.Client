@@ -31,16 +31,16 @@ const menuItems = [
         path: "/admin/attributes",
         icon: Tags
     },
-    {
-        title: "واریانت‌ها",
-        path: "/admin/variants",
-        icon: Layers
-    },
-    {
-        title: "تصاویر",
-        path: "/admin/images",
-        icon: Images
-    }
+    // {
+    //     title: "واریانت‌ها",
+    //     path: "/admin/variants",
+    //     icon: Layers
+    // },
+    // {
+    //     title: "تصاویر",
+    //     path: "/admin/images",
+    //     icon: Images
+    // }
 ];
 
 function AdminSidebar({ isOpen, onNavigate }) {

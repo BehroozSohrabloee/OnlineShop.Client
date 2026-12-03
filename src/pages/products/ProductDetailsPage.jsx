@@ -18,6 +18,8 @@ import ProductVariants from "../../components/products/ProductVariants";
 import { sampleProductDetails } from "../../data/sampleProductDetails";
 import { getProductById } from "../../services/api/productService";
 import { useCart } from "../../context/CartContext";
+import { resolveImageUrl } from "../../utils/imageUrl";
+
 
 function formatPrice(price) {
     return new Intl.NumberFormat("fa-IR").format(price ?? 0);
@@ -28,35 +30,42 @@ function isGuid(value) {
 }
 
 // تبدیل خروجی API به ساختار مورد استفاده کامپوننت‌های فعلی
-function mapProductDetails(data) {
-    const images = [...(data.images ?? [])]
-        .sort((a, b) => {
-            if (a.isPrimary !== b.isPrimary) {
-                return a.isPrimary ? -1 : 1;
-            }
 
-            return a.displayOrder - b.displayOrder;
-        })
-        .map(image => image.imageUrl)
-        .filter(Boolean);
+function mapProductDetails(data) {
+    const mapImages = (images = []) =>
+        [...images]
+            .sort((a, b) => {
+                if (a.isPrimary !== b.isPrimary) {
+                    return a.isPrimary ? -1 : 1;
+                }
+
+                return a.displayOrder - b.displayOrder;
+            })
+            .map((image) => resolveImageUrl(image.imageUrl))
+            .filter(Boolean);
 
     return {
         ...data,
+
         category: data.categoryName,
-        images,
-        variants: (data.variants ?? []).map(variant => ({
+
+        // تصاویر عمومی محصول
+        images: mapImages(data.images),
+
+        // تصاویر اختصاصی هر واریانت
+        variants: (data.variants ?? []).map((variant) => ({
             ...variant,
             name: variant.name || variant.sku,
-            images: (variant.images ?? [])
-                .map(image => image.imageUrl)
-                .filter(Boolean)
+            images: mapImages(variant.images),
         })),
-        attributes: (data.attributes ?? []).map(attribute => ({
+
+        attributes: (data.attributes ?? []).map((attribute) => ({
             name: attribute.attributeName,
-            value: attribute.value ?? attribute.optionName ?? "-"
-        }))
+            value: attribute.value ?? attribute.optionName ?? "-",
+        })),
     };
 }
+
 
 function ProductDetailsPage() {
     const { productId } = useParams();
@@ -237,7 +246,11 @@ function ProductDetailsPage() {
             <div className="product-details-layout">
 
                 <ProductGallery
-                    images={product.images}
+                    images={
+                        selectedVariant?.images?.length
+                            ? selectedVariant.images
+                            : product.images
+                    }
                     productName={product.name}
                 />
 

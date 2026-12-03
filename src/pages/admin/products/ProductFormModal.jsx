@@ -13,6 +13,7 @@ import { getCategories } from "../../../services/api/categoryService";
 import ProductAttributesEditor from "./ProductAttributesEditor";
 import ProductVariantAttributesEditor from "./ProductVariantAttributesEditor";
 import ProductVariantsEditor from "./ProductVariantsEditor";
+import ProductImagesEditor from "./ProductImagesEditor";
 
 const initialForm = {
     name: "",
@@ -483,6 +484,13 @@ function ProductFormModal({ product, onClose, onSuccess }) {
                                 productId={product.id}
                             />
                         )}
+
+                            {isEdit && (
+                                <ProductImagesEditor
+                                    productId={product.id}
+                                    variants={productVariants}
+                                />
+                            )}
                     </>
                 )}
             </div>
