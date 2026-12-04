@@ -1,3 +1,4 @@
+import { ClipboardList } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import {
     LayoutDashboard,
@@ -31,6 +32,12 @@ const menuItems = [
         path: "/admin/attributes",
         icon: Tags
     },
+    {
+        title: "سفارش‌ها",
+        path: "/admin/orders",
+        icon: ClipboardList,
+        end: false
+    }
     // {
     //     title: "واریانت‌ها",
     //     path: "/admin/variants",

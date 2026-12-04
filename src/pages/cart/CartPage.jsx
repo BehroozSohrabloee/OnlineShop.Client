@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { ShoppingBag } from "lucide-react";
 
 import { useCart } from "../../context/CartContext";
 import CartItem from "../../components/cart/CartItem";
+
+import { Link, useNavigate } from "react-router-dom";
 
 export default function CartPage() {
   const {
@@ -20,6 +21,7 @@ export default function CartPage() {
 
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState("");
+  const navigate = useNavigate();
 
   const formatPrice = (price) =>
     new Intl.NumberFormat("fa-IR").format(price) + " تومان";
@@ -147,14 +149,19 @@ export default function CartPage() {
             <strong>{formatPrice(totalPrice)}</strong>
           </div>
 
+          {/* <button type="button" className="checkout-button" disabled={cartItems.length === 0 || loading || actionLoading} onClick={() => navigate("/checkout")}        >
+            ادامه فرایند خرید
+          </button> */}
+
           <button
             type="button"
             className="checkout-button"
-            disabled
+            disabled={cartItems.length === 0 || loading || actionLoading}
+            onClick={() => navigate("/checkout")}
           >
             ادامه فرایند خرید
           </button>
-
+  
           <Link to="/products" className="continue-shopping">
             ادامه خرید
           </Link>

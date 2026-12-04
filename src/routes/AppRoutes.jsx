@@ -16,12 +16,17 @@ import ProductDetailsPage from "../pages/products/ProductDetailsPage";
 import CategoriesStorePage from "../pages/categories/CategoriesPage";
 import CartPage from "../pages/cart/CartPage";
 import NotFoundPage from "../pages/not-found/NotFoundPage";
+import CheckoutPage from "../pages/checkout/CheckoutPage";
+import OrderConfirmationPage from "../pages/checkout/OrderConfirmationPage";
+import MockPaymentPage from "../pages/checkout/MockPaymentPage";
+
 
 // Admin pages
 import DashboardPage from "../pages/admin/dashboard/DashboardPage";
 import CategoriesPage from "../pages/admin/categories/CategoriesPage";
 import AdminProductsPage from "../pages/admin/products/ProductsPage";
 import AttributesPage from "../pages/admin/attributes/AttributesPage";
+import OrdersPage from "../pages/admin/orders/OrdersPage";
 
 function AppRoutes() {
     return (
@@ -35,6 +40,9 @@ function AppRoutes() {
                 <Route path="/products/:productId" element={<ProductDetailsPage />} />
                 <Route path="/categories" element={<CategoriesStorePage />} />
                 <Route path="/cart" element={<CartPage />} />
+                <Route path="/checkout" element={<CheckoutPage />} />
+                <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
+                <Route path="/mock-payment" element={<MockPaymentPage />} />
             </Route>
 
             {/* Protected admin routes */}
@@ -43,6 +51,7 @@ function AppRoutes() {
                 <Route path="categories" element={<CategoriesPage />} />
                 <Route path="products" element={<AdminProductsPage />} />
                 <Route path="attributes" element={<AttributesPage />} />
+                <Route path="orders" element={<OrdersPage />} />
             </Route>
             {/* 404 */}
             <Route path="*" element={<NotFoundPage />} />

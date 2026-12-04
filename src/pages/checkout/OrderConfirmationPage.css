@@ -1,0 +1,345 @@
+.order-confirmation {
+    direction: rtl;
+    padding: 50px 16px 70px;
+    background: #f8fafc;
+    min-height: 60vh;
+}
+
+.order-confirmation-card {
+    max-width: 650px;
+    margin: 0 auto;
+    padding: 32px;
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 14px;
+    text-align: center;
+}
+
+.order-confirmation-status {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.order-confirmation-status.success {
+    color: #16a34a;
+}
+
+.order-confirmation-status.pending {
+    color: #2563eb;
+}
+
+.order-confirmation-card h1 {
+    font-size: 23px;
+    color: #222;
+    margin: 18px 0 10px;
+}
+
+.order-confirmation-description {
+    color: #777;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* شماره سفارش */
+
+.order-confirmation-number {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    margin: 25px 0;
+    background: #f7f8fa;
+    border-radius: 8px;
+}
+
+.order-confirmation-number span {
+    color: #777;
+    font-size: 13px;
+}
+
+.order-confirmation-number strong {
+    direction: ltr;
+    color: #2563eb;
+}
+
+/* بخش‌های اطلاعات سفارش */
+
+.order-confirmation-section {
+    text-align: right;
+    padding: 20px 0;
+    border-top: 1px solid #eee;
+}
+
+.order-confirmation-section h2 {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 16px;
+    color: #333;
+    margin: 0 0 16px;
+}
+
+.order-confirmation-section h2 svg {
+    color: #64748b;
+}
+
+/* اطلاعات گیرنده */
+
+.order-confirmation-info {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.order-confirmation-info > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    font-size: 13px;
+}
+
+.order-confirmation-info span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #777;
+    flex-shrink: 0;
+}
+
+.order-confirmation-info strong {
+    color: #333;
+    font-weight: 500;
+    text-align: left;
+    line-height: 1.8;
+}
+
+.order-confirmation-address strong {
+    max-width: 65%;
+}
+
+/* اقلام سفارش */
+
+.order-confirmation-items {
+    text-align: right;
+}
+
+.order-confirmation-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f1f1f1;
+    font-size: 13px;
+}
+
+.order-confirmation-item:last-child {
+    border-bottom: none;
+}
+
+.order-confirmation-item > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.order-confirmation-item strong {
+    color: #333;
+    font-size: 14px;
+}
+
+.order-confirmation-item small {
+    color: #777;
+}
+
+.order-confirmation-item > span {
+    color: #333;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* خلاصه مالی */
+
+.order-confirmation-financial {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.order-confirmation-financial > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+}
+
+.order-confirmation-financial span {
+    color: #777;
+}
+
+.order-confirmation-financial strong {
+    color: #333;
+    font-size: 14px;
+}
+
+.order-confirmation-financial .order-confirmation-discount {
+    color: #16a34a;
+}
+
+.order-confirmation-financial .order-confirmation-payable {
+    padding-top: 15px;
+    margin-top: 5px;
+    border-top: 1px dashed #ddd;
+}
+
+.order-confirmation-payable span {
+    color: #222;
+    font-weight: 600;
+}
+
+.order-confirmation-payable strong {
+    color: #2563eb;
+    font-size: 18px;
+}
+
+/* وضعیت سفارش */
+
+.order-confirmation-payment-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    margin: 10px 0;
+    background: #f7f8fa;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.order-confirmation-payment-status span {
+    color: #777;
+}
+
+.order-confirmation-payment-status strong {
+    color: #2563eb;
+}
+
+/* دکمه اصلی */
+
+.order-confirmation-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    text-decoration: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: background 0.2s ease;
+}
+
+.order-confirmation-button:hover {
+    background: #1d4ed8;
+}
+
+.order-confirmation-button:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
+}
+
+.order-confirmation-spinner {
+    animation: order-confirmation-spin 1s linear infinite;
+}
+
+@keyframes order-confirmation-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* خطاها */
+
+.order-confirmation-error,
+.order-confirmation-payment-error {
+    padding: 12px;
+    margin-top: 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.8;
+    text-align: right;
+}
+
+.order-confirmation-error {
+    color: #b91c1c;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+}
+
+.order-confirmation-payment-error {
+    color: #92400e;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+}
+
+/* لینک بازگشت */
+
+.order-confirmation-back {
+    display: inline-block;
+    margin-top: 20px;
+    color: #64748b;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.order-confirmation-back:hover {
+    color: #2563eb;
+}
+
+/* نمایش موبایل */
+
+@media (max-width: 480px) {
+    .order-confirmation {
+        padding: 25px 12px 45px;
+    }
+
+    .order-confirmation-card {
+        padding: 22px 16px;
+    }
+
+    .order-confirmation-card h1 {
+        font-size: 19px;
+    }
+
+    .order-confirmation-number {
+        padding: 13px;
+    }
+
+    .order-confirmation-info > div {
+        font-size: 12px;
+    }
+
+    .order-confirmation-item {
+        font-size: 12px;
+    }
+
+    .order-confirmation-item strong {
+        font-size: 13px;
+    }
+
+    .order-confirmation-payable strong {
+        font-size: 16px;
+    }
+}
