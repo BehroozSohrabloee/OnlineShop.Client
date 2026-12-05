@@ -7,55 +7,92 @@ import {
     useState,
 } from "react";
 
-import { login as loginRequest } from "../services/api/authService";
+import {
+    login as loginRequest,
+    register as registerRequest,
+} from "../services/api/authService";
+
 import { setAccessToken } from "../services/api/axiosInstance";
 
 const AuthContext = createContext(null);
+
+// تبدیل پاسخ احراز هویت به اطلاعات کاربر
+function mapUserData(authData) {
+    return {
+        id: authData.userId,
+        email: authData.email,
+        userName: authData.userName,
+        fullName: authData.fullName,
+        roles: authData.roles ?? [],
+        accessTokenExpiresAt: authData.accessTokenExpiresAt,
+        refreshToken: authData.refreshToken,
+        refreshTokenExpiresAt: authData.refreshTokenExpiresAt,
+    };
+}
 
 export function AuthProvider({ children }) {
     const [user, setUser] = useState(null);
     const [loading, setLoading] = useState(false);
 
-    const login = useCallback(async (credentials) => {
-        setLoading(true);
-
-        try {
-            const authData = await loginRequest(credentials);
-
-            if (!authData.accessToken) {
-                throw new Error("توکن ورود از سرور دریافت نشد.");
-            }
-
-            setAccessToken(authData.accessToken);
-
-            const userData = {
-                id: authData.userId,
-                email: authData.email,
-                userName: authData.userName,
-                fullName: authData.fullName,
-                roles: authData.roles,
-                accessTokenExpiresAt: authData.accessTokenExpiresAt,
-                refreshToken: authData.refreshToken,
-                refreshTokenExpiresAt: authData.refreshTokenExpiresAt,
-            };
-
-            setUser(userData);
-
-            return userData;
-        } finally {
-            setLoading(false);
+    // ثبت توکن و اطلاعات کاربر پس از احراز هویت موفق
+    const completeAuthentication = useCallback((authData) => {
+        if (!authData.accessToken) {
+            throw new Error("توکن ورود از سرور دریافت نشد.");
         }
+
+        setAccessToken(authData.accessToken);
+
+        const userData = mapUserData(authData);
+
+        setUser(userData);
+
+        return userData;
     }, []);
 
+    // ورود مدیر یا مشتری
+    const login = useCallback(
+        async (credentials) => {
+            setLoading(true);
+
+            try {
+                const authData = await loginRequest(credentials);
+
+                return completeAuthentication(authData);
+            } finally {
+                setLoading(false);
+            }
+        },
+        [completeAuthentication]
+    );
+
+    // ثبت‌نام مشتری و ورود خودکار پس از ثبت‌نام
+    const register = useCallback(
+        async (customerData) => {
+            setLoading(true);
+
+            try {
+                const authData = await registerRequest(customerData);
+
+                return completeAuthentication(authData);
+            } finally {
+                setLoading(false);
+            }
+        },
+        [completeAuthentication]
+    );
+
+    // خروج از حساب
     const logout = useCallback(() => {
         setAccessToken(null);
         setUser(null);
     }, []);
 
+    // بررسی نقش کاربر
     const hasRole = useCallback(
         (role) =>
             user?.roles?.some(
-                (item) => item.toLowerCase() === role.toLowerCase()
+                (item) =>
+                    item.toLowerCase() === role.toLowerCase()
             ) ?? false,
         [user]
     );
@@ -66,10 +103,11 @@ export function AuthProvider({ children }) {
             loading,
             isAuthenticated: Boolean(user),
             login,
+            register,
             logout,
             hasRole,
         }),
-        [user, loading, login, logout, hasRole]
+        [user, loading, login, register, logout, hasRole]
     );
 
     return (

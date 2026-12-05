@@ -217,20 +217,26 @@ export function CartProvider({ children }) {
     [cartId, executeCartAction, applyCart]
   );
 
-  // خالی کردن سبد خرید
-  const clearCart = useCallback(async () => {
+ // خالی کردن سبد خرید
+const clearCart = useCallback(async () => {
     return executeCartAction(async () => {
-      if (!cartId) {
-        setCartItems([]);
-        return;
-      }
+        if (!cartId) {
+            setCartItems([]);
+            return;
+        }
 
-      const cart = await cartService.clearCart(cartId);
+        const cart = await cartService.clearCart(cartId);
 
-      applyCart(cart);
-      return cart;
+        applyCart(cart);
+        return cart;
     });
-  }, [cartId, executeCartAction, applyCart]);
+}, [cartId, executeCartAction, applyCart]);
+
+
+// خالی کردن وضعیت محلی سبد خرید پس از ثبت سفارش
+const clearLocalCart = useCallback(() => {
+    setCartItems([]);
+}, []);
 
   // تعداد کل محصولات
   const totalItems = useMemo(
@@ -275,6 +281,7 @@ export function CartProvider({ children }) {
       updateQuantity,
       removeFromCart,
       clearCart,
+      clearLocalCart,
       refreshCart,
       totalItems,
       totalPrice,
@@ -289,6 +296,7 @@ export function CartProvider({ children }) {
       updateQuantity,
       removeFromCart,
       clearCart,
+      clearLocalCart,
       refreshCart,
       totalItems,
       totalPrice,

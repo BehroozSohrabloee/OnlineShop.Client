@@ -1,0 +1,42 @@
+.header-account {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.header-logout-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 9px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: #6b7280;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.header-logout-button:hover {
+    color: #dc2626;
+    background: #fef2f2;
+}
+
+@media (max-width: 480px) {
+    .header-account {
+        gap: 5px;
+    }
+
+    .header-logout-button span {
+        display: none;
+    }
+
+    .header-icon-link span {
+        max-width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}

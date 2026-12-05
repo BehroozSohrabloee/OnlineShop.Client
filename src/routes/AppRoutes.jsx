@@ -19,6 +19,8 @@ import NotFoundPage from "../pages/not-found/NotFoundPage";
 import CheckoutPage from "../pages/checkout/CheckoutPage";
 import OrderConfirmationPage from "../pages/checkout/OrderConfirmationPage";
 import MockPaymentPage from "../pages/checkout/MockPaymentPage";
+import CustomerLoginPage from "../pages/account/LoginPage";
+import RegisterPage from "../pages/account/RegisterPage";
 
 
 // Admin pages
@@ -43,6 +45,8 @@ function AppRoutes() {
                 <Route path="/checkout" element={<CheckoutPage />} />
                 <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
                 <Route path="/mock-payment" element={<MockPaymentPage />} />
+                <Route path="/login" element={<CustomerLoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
             </Route>
 
             {/* Protected admin routes */}

@@ -1,11 +1,12 @@
 
-import { useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 
 import { useCart } from "../../context/CartContext";
-import { orderService, createOrder } from "../../services/api/orderService";
+import { createOrder } from "../../services/api/orderService";
+import { useAuth } from "../../context/AuthContext";
 
+import { useEffect, useRef, useState } from "react";
 
 import "./CheckoutPage.css";
 
@@ -49,6 +50,8 @@ function getErrorMessage(error) {
 export default function CheckoutPage() {
     const navigate = useNavigate();
 
+    const { user, isAuthenticated } = useAuth();
+
     const {
         cartId,
         cartItems,
@@ -56,7 +59,7 @@ export default function CheckoutPage() {
         totalItems,
         totalPrice,
         totalDiscount,
-        refreshCart,
+        clearLocalCart,
     } = useCart();
 
     const [form, setForm] = useState(initialForm);
@@ -68,6 +71,38 @@ export default function CheckoutPage() {
 
     const formatPrice = (price) =>
         new Intl.NumberFormat("fa-IR").format(price) + " تومان";
+
+    // هدایت کاربر مهمان به صفحه ورود
+    useEffect(() => {
+        if (!isAuthenticated) {
+            navigate("/login", {
+                replace: true,
+                state: {
+                    from: {
+                        pathname: "/checkout",
+                    },
+                },
+            });
+        }
+    }, [isAuthenticated, navigate]);
+
+    // تکمیل خودکار مشخصات مشتری از حساب کاربری
+    useEffect(() => {
+        if (!user) return;
+
+        setForm((current) => ({
+            ...current,
+
+            customerName:
+                current.customerName || user.fullName || "",
+
+            mobile:
+                current.mobile ||
+                (/^09\d{9}$/.test(user.userName || "")
+                    ? user.userName
+                    : ""),
+        }));
+    }, [user]);
 
     const handleChange = (event) => {
         const { name, value } = event.target;
@@ -81,6 +116,18 @@ export default function CheckoutPage() {
     const handleSubmit = async (event) => {
         event.preventDefault();
         setError("");
+
+        if (!isAuthenticated) {
+            navigate("/login", {
+                replace: true,
+                state: {
+                    from: {
+                        pathname: "/checkout",
+                    },
+                },
+            });
+            return;
+        }
 
         if (!cartId || cartItems.length === 0) {
             setError("سبد خرید شما خالی است.");
@@ -133,7 +180,11 @@ export default function CheckoutPage() {
                 );
             }
 
+            // ثبت سفارش موفق بوده است.
             idempotencyKeyRef.current = null;
+
+            // خالی کردن وضعیت محلی سبد خرید
+            clearLocalCart();
 
             navigate("/order-confirmation", {
                 replace: true,
@@ -149,6 +200,10 @@ export default function CheckoutPage() {
         }
     };
 
+    if (!isAuthenticated) {
+        return null;
+    }
+
     if (loading) {
         return (
             <div className="checkout-message">
@@ -162,6 +217,7 @@ export default function CheckoutPage() {
             <div className="checkout-message">
                 <ShoppingBag size={40} />
                 <h2>سبد خرید شما خالی است</h2>
+
                 <Link to="/products" className="checkout-back-link">
                     مشاهده محصولات
                 </Link>
@@ -177,7 +233,9 @@ export default function CheckoutPage() {
                     بازگشت به سبد خرید
                 </Link>
 
-                <h1 className="checkout-title">تکمیل اطلاعات سفارش</h1>
+                <h1 className="checkout-title">
+                    تکمیل اطلاعات سفارش
+                </h1>
 
                 <div className="checkout-layout">
                     <form
@@ -191,6 +249,7 @@ export default function CheckoutPage() {
                                 <label htmlFor="customerName">
                                     نام و نام خانوادگی
                                 </label>
+
                                 <input
                                     id="customerName"
                                     name="customerName"
@@ -208,6 +267,7 @@ export default function CheckoutPage() {
                                 <label htmlFor="mobile">
                                     شماره موبایل
                                 </label>
+
                                 <input
                                     id="mobile"
                                     name="mobile"
@@ -230,6 +290,7 @@ export default function CheckoutPage() {
                                 <label htmlFor="shippingAddress">
                                     آدرس کامل
                                 </label>
+
                                 <textarea
                                     id="shippingAddress"
                                     name="shippingAddress"
@@ -247,6 +308,7 @@ export default function CheckoutPage() {
                                 <label htmlFor="postalCode">
                                     کد پستی (اختیاری)
                                 </label>
+
                                 <input
                                     id="postalCode"
                                     name="postalCode"
@@ -294,16 +356,20 @@ export default function CheckoutPage() {
                                 >
                                     <div className="checkout-summary-item-info">
                                         <span>{item.name}</span>
+
                                         {item.variantName && (
                                             <small>{item.variantName}</small>
                                         )}
+
                                         <small>
                                             تعداد: {item.quantity}
                                         </small>
                                     </div>
 
                                     <strong>
-                                        {formatPrice(item.price * item.quantity)}
+                                        {formatPrice(
+                                            item.price * item.quantity
+                                        )}
                                     </strong>
                                 </div>
                             ))}
@@ -311,7 +377,9 @@ export default function CheckoutPage() {
 
                         <div className="checkout-summary-row">
                             <span>تعداد اقلام</span>
-                            <span>{totalItems.toLocaleString("fa-IR")}</span>
+                            <span>
+                                {totalItems.toLocaleString("fa-IR")}
+                            </span>
                         </div>
 
                         <div className="checkout-summary-row">

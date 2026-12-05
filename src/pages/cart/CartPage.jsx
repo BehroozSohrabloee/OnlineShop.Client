@@ -5,6 +5,8 @@ import { useCart } from "../../context/CartContext";
 import CartItem from "../../components/cart/CartItem";
 
 import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+
 
 export default function CartPage() {
   const {
@@ -22,6 +24,7 @@ export default function CartPage() {
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState("");
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   const formatPrice = (price) =>
     new Intl.NumberFormat("fa-IR").format(price) + " تومان";
@@ -41,6 +44,21 @@ export default function CartPage() {
       setActionLoading(false);
     }
   };
+
+  const handleContinueCheckout = () => {
+    if (isAuthenticated) {
+        navigate("/checkout");
+        return;
+    }
+
+    navigate("/login", {
+        state: {
+            from: {
+                pathname: "/checkout",
+            },
+        },
+    });
+ };
 
   // نمایش وضعیت بارگذاری
   if (loading) {
@@ -157,7 +175,7 @@ export default function CartPage() {
             type="button"
             className="checkout-button"
             disabled={cartItems.length === 0 || loading || actionLoading}
-            onClick={() => navigate("/checkout")}
+            onClick={handleContinueCheckout}
           >
             ادامه فرایند خرید
           </button>

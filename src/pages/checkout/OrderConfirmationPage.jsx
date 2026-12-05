@@ -1,5 +1,7 @@
-import { useState } from "react";
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+
 import {
     CheckCircle2,
     Package,
@@ -12,6 +14,7 @@ import {
     XCircle,
 } from "lucide-react";
 
+import { useAuth } from "../../context/AuthContext";
 import { orderService } from "../../services/api/orderService";
 
 import "./OrderConfirmationPage.css";
@@ -65,16 +68,26 @@ export default function OrderConfirmationPage() {
     const location = useLocation();
     const navigate = useNavigate();
 
+    const { isAuthenticated } = useAuth();
+
     const order = location.state?.order;
     const paymentResult = location.state?.paymentResult;
 
     const [paying, setPaying] = useState(false);
     const [error, setError] = useState("");
 
+    // جلوگیری از اجرای چندباره درخواست پرداخت
+    const paymentStarted = useRef(false);
+
     const formatNumber = (value) =>
         Number(value ?? 0).toLocaleString("fa-IR");
 
-    const handlePayment = async () => {
+    // شروع فرایند پرداخت
+    const startPayment = useCallback(async () => {
+        if (paymentStarted.current || paying) {
+            return;
+        }
+
         const orderId = order?.orderId ?? order?.id;
 
         if (!orderId) {
@@ -82,11 +95,14 @@ export default function OrderConfirmationPage() {
             return;
         }
 
+        paymentStarted.current = true;
+
         setPaying(true);
         setError("");
 
         try {
-            const payment = await orderService.initiatePayment(orderId);
+            const payment =
+                await orderService.initiatePayment(orderId);
 
             if (!payment?.isSuccess || !payment?.paymentUrl) {
                 throw new Error(
@@ -103,10 +119,51 @@ export default function OrderConfirmationPage() {
             });
         } catch (requestError) {
             setError(getErrorMessage(requestError));
+
+            // اجازه تلاش مجدد در صورت خطا
+            paymentStarted.current = false;
         } finally {
             setPaying(false);
         }
+    }, [order, navigate, paying]);
+
+    // انتقال به صفحه ورود در صورت عدم احراز هویت
+    const handlePayment = () => {
+        if (!isAuthenticated) {
+            navigate("/login", {
+                state: {
+                    from: {
+                        pathname: location.pathname,
+                        search: location.search,
+                        hash: location.hash,
+                        state: {
+                            ...location.state,
+                            resumePayment: true,
+                        },
+                    },
+                },
+            });
+
+            return;
+        }
+
+        startPayment();
     };
+
+    // پس از ورود موفق، پرداخت به‌صورت خودکار آغاز شود
+    useEffect(() => {
+        if (
+            isAuthenticated &&
+            location.state?.resumePayment === true &&
+            !paymentStarted.current
+        ) {
+            startPayment();
+        }
+    }, [
+        isAuthenticated,
+        location.state?.resumePayment,
+        startPayment,
+    ]);
 
     if (!order) {
         return (
@@ -191,7 +248,9 @@ export default function OrderConfirmationPage() {
                     <div className="order-confirmation-info">
                         <div>
                             <span>نام گیرنده</span>
-                            <strong>{order.customerName || "—"}</strong>
+                            <strong>
+                                {order.customerName || "—"}
+                            </strong>
                         </div>
 
                         <div>
@@ -240,14 +299,19 @@ export default function OrderConfirmationPage() {
                                     }
                                 >
                                     <div>
-                                        <strong>{item.productName}</strong>
+                                        <strong>
+                                            {item.productName}
+                                        </strong>
 
                                         {item.variantName && (
-                                            <small>{item.variantName}</small>
+                                            <small>
+                                                {item.variantName}
+                                            </small>
                                         )}
 
                                         <small>
-                                            تعداد: {formatNumber(item.quantity)}
+                                            تعداد:{" "}
+                                            {formatNumber(item.quantity)}
                                         </small>
                                     </div>
 
@@ -258,7 +322,9 @@ export default function OrderConfirmationPage() {
                             ))}
                         </div>
                     ) : (
-                        <p>اطلاعات اقلام سفارش در دسترس نیست.</p>
+                        <p>
+                            اطلاعات اقلام سفارش در دسترس نیست.
+                        </p>
                     )}
                 </section>
 
@@ -269,7 +335,9 @@ export default function OrderConfirmationPage() {
                     <div className="order-confirmation-financial">
                         <div>
                             <span>مبلغ کل کالاها</span>
-                            <strong>{formatPrice(order.totalAmount)}</strong>
+                            <strong>
+                                {formatPrice(order.totalAmount)}
+                            </strong>
                         </div>
 
                         <div>
@@ -281,7 +349,9 @@ export default function OrderConfirmationPage() {
 
                         <div>
                             <span>هزینه ارسال</span>
-                            <strong>{formatPrice(order.shippingCost)}</strong>
+                            <strong>
+                                {formatPrice(order.shippingCost)}
+                            </strong>
                         </div>
 
                         <div className="order-confirmation-payable">

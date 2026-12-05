@@ -1,95 +1,155 @@
 
 import { useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+
 import {
-  ShoppingCart,
-  UserRound,
-  Search,
-  Menu,
-  X,
+    ShoppingCart,
+    UserRound,
+    Search,
+    Menu,
+    X,
+    LogOut,
 } from "lucide-react";
+
+import "./Header.css";
+
 import { useCart } from "../../context/CartContext";
+import { useAuth } from "../../context/AuthContext";
 
 function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
 
-  const closeMenu = () => setMenuOpen(false);
+    const closeMenu = () => setMenuOpen(false);
 
-  const { totalItems, loading } = useCart();
+    const navigate = useNavigate();
 
-  return (
-    <>
-      <header className="site-header">
-        <div className="container header-content">
-          <button
-            className="mobile-menu-button"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="باز کردن منو"
-          >
-            {menuOpen ? <X /> : <Menu />}
-          </button>
+    const { totalItems, loading } = useCart();
 
-          <Link to="/" className="logo">
-            Online<span>Shop</span>
-          </Link>
+    const {
+        user,
+        isAuthenticated,
+        logout,
+    } = useAuth();
 
-          <div className="header-search">
-            <Search size={19} />
-            <input
-              type="search"
-              placeholder="جستجوی محصولات..."
-              aria-label="جستجوی محصولات"
-            />
-          </div>
+    const displayName =
+        user?.fullName?.trim() ||
+        user?.userName ||
+        "کاربر";
 
-          <div className="header-actions">
-            <Link to="/account" className="header-icon-link">
-              <UserRound size={21} />
-              <span>حساب کاربری</span>
-            </Link>
+    const handleLogout = () => {
+        logout();
+        closeMenu();
+        navigate("/", { replace: true });
+    };
 
-            <Link to="/cart" className="cart-link">
-              <ShoppingCart size={22} />
+    return (
+        <>
+            <header className="site-header">
+                <div className="container header-content">
+                    <button
+                        className="mobile-menu-button"
+                        onClick={() => setMenuOpen(!menuOpen)}
+                        aria-label="باز کردن منو"
+                    >
+                        {menuOpen ? <X /> : <Menu />}
+                    </button>
 
-              {!loading && totalItems > 0 && (
-                <span className="cart-count">
-                  {totalItems}
-                </span>
-              )}
-            </Link>
-          </div>
-        </div>
+                    <Link to="/" className="logo">
+                        Online<span>Shop</span>
+                    </Link>
 
-        <nav className={`main-nav ${menuOpen ? "mobile-open" : ""}`}>
-          <div className="container nav-content">
-            <NavLink to="/" onClick={closeMenu}>
-              صفحه اصلی
-            </NavLink>
+                    <div className="header-search">
+                        <Search size={19} />
+                        <input
+                            type="search"
+                            placeholder="جستجوی محصولات..."
+                            aria-label="جستجوی محصولات"
+                        />
+                    </div>
 
-            <NavLink to="/products" onClick={closeMenu}>
-              همه محصولات
-            </NavLink>
+                    <div className="header-actions">
+                        {isAuthenticated ? (
+                            <div className="header-account">
+                                <Link
+                                    to="/account"
+                                    className="header-icon-link"
+                                    title="حساب کاربری"
+                                >
+                                    <UserRound size={21} />
+                                    <span>{displayName}</span>
+                                </Link>
 
-            <NavLink to="/categories" onClick={closeMenu}>
-              دسته‌بندی‌ها
-            </NavLink>
+                                <button
+                                    type="button"
+                                    className="header-logout-button"
+                                    onClick={handleLogout}
+                                    title="خروج از حساب"
+                                >
+                                    <LogOut size={17} />
+                                    <span>خروج</span>
+                                </button>
+                            </div>
+                        ) : (
+                            <Link
+                                to="/login"
+                                className="header-icon-link"
+                                onClick={closeMenu}
+                            >
+                                <UserRound size={21} />
+                                <span>ورود / ثبت‌نام</span>
+                            </Link>
+                        )}
 
-            <Link to="/products" onClick={closeMenu}>
-              پیشنهادهای ویژه
-            </Link>
-          </div>
-        </nav>
-      </header>
+                        <Link
+                            to="/cart"
+                            className="cart-link"
+                            aria-label="سبد خرید"
+                        >
+                            <ShoppingCart size={22} />
 
-      {menuOpen && (
-        <button
-          className="mobile-menu-backdrop"
-          onClick={closeMenu}
-          aria-label="بستن منو"
-        />
-      )}
-    </>
-  );
+                            {!loading && totalItems > 0 && (
+                                <span className="cart-count">
+                                    {totalItems}
+                                </span>
+                            )}
+                        </Link>
+                    </div>
+                </div>
+
+                <nav
+                    className={`main-nav ${
+                        menuOpen ? "mobile-open" : ""
+                    }`}
+                >
+                    <div className="container nav-content">
+                        <NavLink to="/" onClick={closeMenu}>
+                            صفحه اصلی
+                        </NavLink>
+
+                        <NavLink to="/products" onClick={closeMenu}>
+                            همه محصولات
+                        </NavLink>
+
+                        <NavLink to="/categories" onClick={closeMenu}>
+                            دسته‌بندی‌ها
+                        </NavLink>
+
+                        <Link to="/products" onClick={closeMenu}>
+                            پیشنهادهای ویژه
+                        </Link>
+                    </div>
+                </nav>
+            </header>
+
+            {menuOpen && (
+                <button
+                    className="mobile-menu-backdrop"
+                    onClick={closeMenu}
+                    aria-label="بستن منو"
+                />
+            )}
+        </>
+    );
 }
 
 export default Header;
