@@ -1,9 +1,10 @@
 
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, ShoppingBag } from "lucide-react";
+import { ArrowRight, ShoppingBag, MapPin } from "lucide-react";
 
 import { useCart } from "../../context/CartContext";
 import { createOrder } from "../../services/api/orderService";
+import { customerAddressService } from "../../services/api/customerAddressService";
 import { useAuth } from "../../context/AuthContext";
 
 import { useEffect, useRef, useState } from "react";
@@ -47,6 +48,33 @@ function getErrorMessage(error) {
     return error?.message || "ثبت سفارش با خطا مواجه شد.";
 }
 
+function getAddressList(response) {
+    if (Array.isArray(response)) {
+        return response;
+    }
+
+    if (Array.isArray(response?.items)) {
+        return response.items;
+    }
+
+    return [];
+}
+
+function mapAddressToForm(address) {
+    const addressParts = [
+        address.province,
+        address.city,
+        address.address,
+    ].filter(Boolean);
+
+    return {
+        customerName: address.recipientName || "",
+        mobile: address.mobile || "",
+        shippingAddress: addressParts.join("، "),
+        postalCode: address.postalCode || "",
+    };
+}
+
 export default function CheckoutPage() {
     const navigate = useNavigate();
 
@@ -65,6 +93,11 @@ export default function CheckoutPage() {
     const [form, setForm] = useState(initialForm);
     const [submitting, setSubmitting] = useState(false);
     const [error, setError] = useState("");
+
+    // آدرس‌های ذخیره‌شده مشتری
+    const [addresses, setAddresses] = useState([]);
+    const [addressesLoading, setAddressesLoading] = useState(false);
+    const [selectedAddressId, setSelectedAddressId] = useState("");
 
     // کلید در تلاش‌های مجدد ثابت می‌ماند.
     const idempotencyKeyRef = useRef(null);
@@ -86,7 +119,7 @@ export default function CheckoutPage() {
         }
     }, [isAuthenticated, navigate]);
 
-    // تکمیل خودکار مشخصات مشتری از حساب کاربری
+    // تکمیل اولیه مشخصات مشتری از حساب کاربری
     useEffect(() => {
         if (!user) return;
 
@@ -104,6 +137,60 @@ export default function CheckoutPage() {
         }));
     }, [user]);
 
+    // دریافت آدرس‌های ذخیره‌شده مشتری
+    useEffect(() => {
+        if (!isAuthenticated) return;
+
+        let isMounted = true;
+
+        const loadAddresses = async () => {
+            setAddressesLoading(true);
+
+            try {
+                const response =
+                    await customerAddressService.getAddresses();
+
+                if (!isMounted) return;
+
+                const addressList = getAddressList(response);
+
+                setAddresses(addressList);
+
+                // انتخاب خودکار آدرس پیش‌فرض
+                const defaultAddress = addressList.find(
+                    (address) => address.isDefault
+                );
+
+                if (defaultAddress) {
+                    setSelectedAddressId(defaultAddress.id);
+
+                    setForm((current) => ({
+                        ...current,
+                        ...mapAddressToForm(defaultAddress),
+                    }));
+                }
+            } catch (err) {
+                if (isMounted) {
+                    console.error(
+                        "خطا در دریافت آدرس‌های مشتری:",
+                        err
+                    );
+                }
+            } finally {
+                if (isMounted) {
+                    setAddressesLoading(false);
+                }
+            }
+        };
+
+        loadAddresses();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [isAuthenticated]);
+
+    // تغییر اطلاعات فرم
     const handleChange = (event) => {
         const { name, value } = event.target;
 
@@ -111,6 +198,34 @@ export default function CheckoutPage() {
             ...current,
             [name]: value,
         }));
+
+        // اگر کاربر اطلاعات را دستی تغییر دهد،
+        // دیگر آدرس انتخاب‌شده به‌عنوان مبنای فرم در نظر گرفته نمی‌شود.
+        setSelectedAddressId("");
+    };
+
+    // انتخاب آدرس ذخیره‌شده
+    const handleAddressSelect = (event) => {
+        const addressId = event.target.value;
+
+        setSelectedAddressId(addressId);
+
+        if (!addressId) {
+            return;
+        }
+
+        const selectedAddress = addresses.find(
+            (address) => String(address.id) === addressId
+        );
+
+        if (!selectedAddress) return;
+
+        setForm((current) => ({
+            ...current,
+            ...mapAddressToForm(selectedAddress),
+        }));
+
+        setError("");
     };
 
     const handleSubmit = async (event) => {
@@ -126,6 +241,7 @@ export default function CheckoutPage() {
                     },
                 },
             });
+
             return;
         }
 
@@ -192,7 +308,6 @@ export default function CheckoutPage() {
                     order,
                 },
             });
-
         } catch (err) {
             setError(getErrorMessage(err));
         } finally {
@@ -242,6 +357,52 @@ export default function CheckoutPage() {
                         className="checkout-form"
                         onSubmit={handleSubmit}
                     >
+                        {addresses.length > 0 && (
+                            <section className="checkout-section">
+                                <h2>
+                                    <MapPin size={19} />
+                                    انتخاب آدرس ذخیره‌شده
+                                </h2>
+
+                                <div className="checkout-field">
+                                    <label htmlFor="savedAddress">
+                                        آدرس موردنظر
+                                    </label>
+
+                                    <select
+                                        id="savedAddress"
+                                        className="checkout-address-select"
+                                        value={selectedAddressId}
+                                        onChange={handleAddressSelect}
+                                        disabled={addressesLoading}
+                                    >
+                                        <option value="">
+                                            انتخاب آدرس ذخیره‌شده
+                                        </option>
+
+                                        {addresses.map((address) => (
+                                            <option
+                                                key={address.id}
+                                                value={address.id}
+                                            >
+                                                {address.title}
+                                                {address.isDefault
+                                                    ? " (پیش‌فرض)"
+                                                    : ""}
+                                                {" - "}
+                                                {address.city}
+                                            </option>
+                                        ))}
+                                    </select>
+
+                                    <small>
+                                        با انتخاب آدرس، اطلاعات گیرنده و ارسال
+                                        به‌صورت خودکار تکمیل می‌شود.
+                                    </small>
+                                </div>
+                            </section>
+                        )}
+
                         <section className="checkout-section">
                             <h2>اطلاعات گیرنده</h2>
 
@@ -341,7 +502,8 @@ export default function CheckoutPage() {
                         </button>
 
                         <p className="checkout-payment-note">
-                            پس از ثبت سفارش، به صفحه پرداخت آنلاین منتقل خواهید شد.
+                            پس از ثبت سفارش، به صفحه پرداخت آنلاین منتقل
+                            خواهید شد.
                         </p>
                     </form>
 

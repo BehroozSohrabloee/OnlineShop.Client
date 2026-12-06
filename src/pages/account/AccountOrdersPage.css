@@ -1,0 +1,270 @@
+
+.account-orders-page {
+    direction: rtl;
+    min-width: 0;
+}
+
+.account-orders-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.account-orders-header h1 {
+    margin: 0 0 8px;
+    color: #222;
+    font-size: 22px;
+}
+
+.account-orders-header p {
+    margin: 0;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.account-orders-refresh,
+.account-order-details-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 13px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #fff;
+    color: #444;
+    font: inherit;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.account-orders-refresh:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.account-orders-refresh:hover,
+.account-order-details-button:hover {
+    border-color: #2563eb;
+    color: #2563eb;
+}
+
+.account-orders-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 16px 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.account-orders-summary span {
+    color: #666;
+    font-size: 13px;
+}
+
+.account-orders-summary strong {
+    color: #222;
+    font-size: 19px;
+}
+
+.account-orders-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.account-orders-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.account-orders-table th,
+.account-orders-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #eee;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.account-orders-table th {
+    background: #f8f9fb;
+    color: #555;
+    font-weight: 600;
+}
+
+.account-orders-table tbody tr:hover {
+    background: #fafbfc;
+}
+
+.account-orders-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.account-order-number {
+    direction: ltr;
+    text-align: right;
+    font-weight: 600;
+}
+
+.account-order-price {
+    font-weight: 600;
+}
+
+.account-order-price small {
+    color: #888;
+    font-size: 10px;
+    font-weight: 400;
+}
+
+.account-order-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 9px;
+    border-radius: 20px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.account-order-status.pending {
+    color: #925f00;
+    background: #fff4d6;
+}
+
+.account-order-status.awaiting-payment {
+    color: #925f00;
+    background: #fff0cc;
+}
+
+.account-order-status.paid {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.account-order-status.processing {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+.account-order-status.shipped {
+    color: #6d28d9;
+    background: #ede9fe;
+}
+
+.account-order-status.delivered {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.account-order-status.cancelled {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.account-order-status.refunded {
+    color: #475569;
+    background: #e2e8f0;
+}
+
+.account-order-status.unknown {
+    color: #555;
+    background: #eee;
+}
+
+.account-orders-empty {
+    height: 150px;
+    text-align: center !important;
+    color: #888;
+}
+
+.account-orders-empty svg {
+    display: block;
+    margin: 0 auto 10px;
+}
+
+.account-orders-empty span {
+    display: block;
+}
+
+.account-orders-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 18px;
+    color: #666;
+    font-size: 12px;
+}
+
+.account-orders-pagination > div {
+    display: flex;
+    gap: 8px;
+}
+
+.account-orders-pagination button {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.account-orders-pagination button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.account-orders-error {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px;
+    border: 1px solid #ffcaca;
+    border-radius: 8px;
+    background: #fff1f1;
+    color: #b91c1c;
+    font-size: 12px;
+}
+
+.account-orders-error button {
+    border: none;
+    background: transparent;
+    color: #b91c1c;
+    cursor: pointer;
+    font: inherit;
+    font-weight: 600;
+}
+
+@media (max-width: 700px) {
+    .account-orders-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .account-orders-refresh {
+        align-self: flex-start;
+    }
+
+    .account-orders-pagination {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

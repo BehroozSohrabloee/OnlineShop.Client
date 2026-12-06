@@ -1,0 +1,378 @@
+
+.account-addresses-page {
+    direction: rtl;
+    min-width: 0;
+}
+
+.account-addresses-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 22px;
+}
+
+.account-addresses-header h1 {
+    margin: 0 0 8px;
+    color: #222;
+    font-size: 22px;
+}
+
+.account-addresses-header p {
+    margin: 0;
+    color: #777;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.account-address-add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 15px;
+    border: 1px solid #2563eb;
+    border-radius: 8px;
+    background: #2563eb;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.account-address-add-button:hover {
+    background: #1d4ed8;
+}
+
+.account-address-message {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px;
+    border: 1px solid;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.account-address-message.error {
+    border-color: #ffcaca;
+    background: #fff1f1;
+    color: #b91c1c;
+}
+
+.account-address-message.success {
+    border-color: #bbf7d0;
+    background: #f0fdf4;
+    color: #166534;
+}
+
+.account-address-message button {
+    display: flex;
+    padding: 3px;
+    border: none;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.account-address-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.account-address-card {
+    min-width: 0;
+    padding: 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.account-address-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #eee;
+}
+
+.account-address-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    color: #2563eb;
+}
+
+.account-address-title strong {
+    color: #333;
+    font-size: 14px;
+}
+
+.account-address-default-badge {
+    padding: 4px 7px;
+    border-radius: 15px;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.account-address-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 5px;
+}
+
+.account-address-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 31px;
+    height: 31px;
+    border: 1px solid #eee;
+    border-radius: 7px;
+    background: #fff;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.account-address-actions button:hover {
+    border-color: #2563eb;
+    color: #2563eb;
+}
+
+.account-address-actions button.delete:hover {
+    border-color: #fecaca;
+    color: #dc2626;
+}
+
+.account-address-card-body {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+    padding-top: 15px;
+}
+
+.account-address-card-body > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+
+.account-address-card-body > div.full-width {
+    grid-column: 1 / -1;
+}
+
+.account-address-card-body span {
+    color: #888;
+    font-size: 11px;
+}
+
+.account-address-card-body strong {
+    color: #444;
+    font-size: 12px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+}
+
+.account-address-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 220px;
+    padding: 25px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    color: #94a3b8;
+    text-align: center;
+    font-size: 12px;
+}
+
+.account-address-empty strong {
+    color: #444;
+    font-size: 14px;
+}
+
+.account-address-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.account-address-modal {
+    width: 100%;
+    max-width: 620px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15);
+}
+
+.account-address-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+    border-bottom: 1px solid #eee;
+}
+
+.account-address-modal-header h2 {
+    margin: 0;
+    color: #222;
+    font-size: 16px;
+}
+
+.account-address-modal-header button {
+    display: flex;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    color: #777;
+    cursor: pointer;
+}
+
+.account-address-modal form {
+    padding: 20px;
+}
+
+.account-address-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.account-address-form-grid label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #444;
+    font-size: 12px;
+}
+
+.account-address-form-grid label.full-width {
+    grid-column: 1 / -1;
+}
+
+.account-address-form-grid input,
+.account-address-form-grid textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #ddd;
+    border-radius: 7px;
+    outline: none;
+    background: #fff;
+    color: #333;
+    font: inherit;
+    font-size: 12px;
+    box-sizing: border-box;
+}
+
+.account-address-form-grid input:focus,
+.account-address-form-grid textarea:focus {
+    border-color: #2563eb;
+}
+
+.account-address-form-grid textarea {
+    resize: vertical;
+}
+
+.account-address-default-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    color: #555;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.account-address-default-checkbox input {
+    accent-color: #2563eb;
+}
+
+.account-address-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #eee;
+}
+
+.account-address-modal-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-width: 105px;
+    padding: 10px 15px;
+    border: 1px solid;
+    border-radius: 7px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.account-address-modal-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.account-address-modal-actions button.secondary {
+    border-color: #ddd;
+    background: #fff;
+    color: #555;
+}
+
+.account-address-modal-actions button.primary {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #fff;
+}
+
+@media (max-width: 850px) {
+    .account-address-list {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .account-addresses-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .account-address-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .account-address-form-grid label.full-width {
+        grid-column: auto;
+    }
+
+    .account-address-card-body {
+        grid-template-columns: 1fr;
+    }
+
+    .account-address-card-body > div.full-width {
+        grid-column: auto;
+    }
+}

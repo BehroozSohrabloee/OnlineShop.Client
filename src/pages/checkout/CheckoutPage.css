@@ -225,3 +225,42 @@
         padding: 18px;
     }
 }
+
+
+
+.checkout-address-select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #333;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    direction: rtl;
+}
+
+.checkout-address-select:focus {
+    border-color: #2563eb;
+}
+
+.checkout-address-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.checkout-section h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.checkout-field small {
+    display: block;
+    margin-top: 7px;
+    color: #6b7280;
+    font-size: 12px;
+    line-height: 1.8;
+}
