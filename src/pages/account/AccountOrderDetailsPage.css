@@ -321,3 +321,27 @@
         margin-right: auto;
     }
 }
+
+
+.account-order-pay-button {
+    width: 100%;
+    margin-top: 20px;
+    padding: 13px 16px;
+    border: none;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.account-order-pay-button:hover:not(:disabled) {
+    background: #1d4ed8;
+}
+
+.account-order-pay-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

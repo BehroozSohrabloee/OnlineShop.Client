@@ -181,7 +181,7 @@ export default function CartPage() {
           </button>
   
           <Link to="/products" className="continue-shopping">
-            ادامه خرید
+            بازگشت به فروشگاه و ادامه خرید
           </Link>
         </aside>
       </div>

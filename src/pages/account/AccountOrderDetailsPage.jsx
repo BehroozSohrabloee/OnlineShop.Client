@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
     ArrowRight,
     Package,
@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 
 import { customerOrderService } from "../../services/api/customerOrderService";
+import { orderService } from "../../services/api/orderService";
 
 import "./AccountOrderDetailsPage.css";
 
@@ -46,10 +47,14 @@ function getStatus(status) {
 
 function AccountOrderDetailsPage() {
     const { orderId } = useParams();
+    const navigate = useNavigate();
 
     const [order, setOrder] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+
+    const [paymentLoading, setPaymentLoading] = useState(false);
+    const [paymentError, setPaymentError] = useState("");
 
     useEffect(() => {
         let active = true;
@@ -87,6 +92,38 @@ function AccountOrderDetailsPage() {
             active = false;
         };
     }, [orderId]);
+
+    const handlePayOrder = async () => {
+        try {
+            setPaymentLoading(true);
+            setPaymentError("");
+
+            const payment = await orderService.initiatePayment(order.id);
+
+            if (!payment?.isSuccess || !payment?.paymentUrl) {
+                throw new Error(
+                    payment?.message || "امکان شروع پرداخت وجود ندارد."
+                );
+            }
+
+            navigate("/mock-payment", {
+                state: {
+                    order,
+                    payment,
+                },
+            });
+        } catch (err) {
+            console.error("Failed to initiate payment:", err);
+
+            setPaymentError(
+                err.response?.data?.message ||
+                err.message ||
+                "خطا در شروع پرداخت"
+            );
+        } finally {
+            setPaymentLoading(false);
+        }
+    };
 
     if (loading) {
         return (
@@ -287,6 +324,25 @@ function AccountOrderDetailsPage() {
                             {formatPrice(order.payableAmount)} تومان
                         </strong>
                     </div>
+
+                    {paymentError && (
+                        <p className="error-message">
+                            {paymentError}
+                        </p>
+                    )}
+
+                    {(order.status === 1 || order.status === 2) && (
+                        <button
+                            type="button"
+                            className="account-order-pay-button"
+                            onClick={handlePayOrder}
+                            disabled={paymentLoading}
+                        >
+                            {paymentLoading
+                                ? "در حال انتقال به درگاه..."
+                                : "پرداخت سفارش"}
+                        </button>
+                    )}
                 </aside>
             </div>
         </section>
