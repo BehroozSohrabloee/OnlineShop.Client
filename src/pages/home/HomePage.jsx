@@ -1,4 +1,5 @@
-import { useState } from "react";
+
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
     ArrowLeft,
@@ -7,37 +8,202 @@ import {
     Truck,
     Headphones,
     CreditCard,
-    Search
+    Search,
+    Smartphone,
+    PenLine,
+    Wrench,
+    Folder,
+    LoaderCircle,
+    RefreshCw,
 } from "lucide-react";
 
 import ProductCard from "../../components/ui/ProductCard";
-import { sampleProducts } from "../../data/sampleProducts";
+import { getCategoryTree } from "../../services/api/categoryService";
+import { getProducts } from "../../services/api/productService";
+import heroImage from "../../assets/images/heroImage.png";
+import fallbackImage from "../../assets/images/products/headphone.jpg";
 
-const categories = [
-    { id: 1, name: "لوازم دیجیتال", icon: "💻" },
-    { id: 2, name: "موبایل و تبلت", icon: "📱" },
-    { id: 3, name: "پوشاک", icon: "👕" },
-    { id: 4, name: "خانه و آشپزخانه", icon: "🏠" },
-    { id: 5, name: "ورزش و سفر", icon: "⚽" },
-    { id: 6, name: "زیبایی و سلامت", icon: "✨" }
-];
+function getCategoriesList(response) {
+    if (Array.isArray(response)) return response;
+    if (Array.isArray(response?.items)) return response.items;
+    if (Array.isArray(response?.data)) return response.data;
+
+    return [];
+}
+
+function flattenCategories(categories) {
+    return categories.flatMap((category) => {
+        const current = category.isActive ? [category] : [];
+        const children = Array.isArray(category.children)
+            ? flattenCategories(category.children)
+            : [];
+
+        return [...current, ...children];
+    });
+}
+
+function getCategoryIcon(name = "") {
+    if (name.includes("موبایل") || name.includes("تبلت")) {
+        return <Smartphone size={25} />;
+    }
+
+    if (name.includes("التحریر") || name.includes("نوشت")) {
+        return <PenLine size={25} />;
+    }
+
+    if (name.includes("ابزار")) {
+        return <Wrench size={25} />;
+    }
+
+    return <Folder size={25} />;
+}
+
+function mapProducts(products) {
+    return products.map((product) => {
+        const variants = Array.isArray(product.variants)
+            ? product.variants
+            : [];
+
+        const variant =
+            variants.find((item) => item.isDefault) || variants[0];
+
+        const price = Number(variant?.price ?? product.price ?? 0);
+
+        const discountPrice =
+            variant?.discountPrice == null
+                ? null
+                : Number(variant.discountPrice);
+
+        return {
+            ...product,
+            id: product.id,
+            name: product.name,
+            image:
+                product.primaryImageUrl ||
+                product.imageUrl ||
+                product.images?.[0]?.imageUrl ||
+                product.images?.[0]?.url ||
+                fallbackImage,
+            category: product.categoryName || "",
+            variantId: variant?.id || null,
+            price,
+            discountPrice,
+            stockQuantity: Number(variant?.stockQuantity ?? 0),
+            badge: product.isFeatured
+                ? "ویژه"
+                : discountPrice !== null && discountPrice < price
+                    ? "تخفیف"
+                    : null,
+            rating: product.rating || 0,
+        };
+    });
+}
+
+function getErrorMessage(error) {
+    return (
+        error?.response?.data?.message ||
+        error?.response?.data?.title ||
+        error?.message ||
+        "خطایی در دریافت اطلاعات رخ داد."
+    );
+}
 
 function HomePage() {
     const [searchTerm, setSearchTerm] = useState("");
 
-    const filteredProducts = sampleProducts.filter((product) =>
-        product.name.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const [categories, setCategories] = useState([]);
+    const [products, setProducts] = useState([]);
+
+    const [categoriesLoading, setCategoriesLoading] = useState(true);
+    const [productsLoading, setProductsLoading] = useState(true);
+
+    const [categoriesError, setCategoriesError] = useState("");
+    const [productsError, setProductsError] = useState("");
+
+    const [categoriesRetry, setCategoriesRetry] = useState(0);
+    const [productsRetry, setProductsRetry] = useState(0);
+
+    // دریافت دسته‌بندی‌ها
+    useEffect(() => {
+        const controller = new AbortController();
+
+        async function loadCategories() {
+            try {
+                setCategoriesLoading(true);
+                setCategoriesError("");
+
+                const response = await getCategoryTree(
+                    { isActive: true },
+                    { signal: controller.signal }
+                );
+
+                setCategories(
+                    flattenCategories(getCategoriesList(response))
+                );
+            } catch (error) {
+                if (error.code !== "ERR_CANCELED") {
+                    setCategoriesError(getErrorMessage(error));
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setCategoriesLoading(false);
+                }
+            }
+        }
+
+        loadCategories();
+
+        return () => controller.abort();
+    }, [categoriesRetry]);
+
+    // دریافت محصولات و جست‌وجوی سمت سرور
+    useEffect(() => {
+        const controller = new AbortController();
+
+        const timer = setTimeout(async () => {
+            try {
+                setProductsLoading(true);
+                setProductsError("");
+
+                const response = await getProducts({
+                    pageNumber: 1,
+                    pageSize: 8,
+                    searchTerm: searchTerm.trim(),
+                    sortBy: "CreatedAt",
+                    sortDescending: true,
+                    signal: controller.signal,
+                });
+
+                const items = Array.isArray(response?.items)
+                    ? response.items
+                    : [];
+
+                setProducts(mapProducts(items));
+            } catch (error) {
+                if (error.code !== "ERR_CANCELED") {
+                    setProductsError(getErrorMessage(error));
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setProductsLoading(false);
+                }
+            }
+        }, 300);
+
+        return () => {
+            clearTimeout(timer);
+            controller.abort();
+        };
+    }, [searchTerm, productsRetry]);
 
     return (
         <div className="home-page">
 
+            {/* Hero */}
             <section className="hero-section">
-
                 <div className="container hero-content">
 
                     <div className="hero-text">
-
                         <span className="hero-label">
                             تجربه خرید آسان و مطمئن
                         </span>
@@ -57,14 +223,13 @@ function HomePage() {
                             مشاهده محصولات
                             <ArrowLeft size={19} />
                         </Link>
-
                     </div>
 
                     <div className="hero-visual">
                         <div className="hero-circle">
                             <img
-                                src="https://images.unsplash.com/photo-1498049794561-7780e7231661?w=900"
-                                alt="محصولات دیجیتال"
+                                 src={heroImage}
+                                alt="محصولات فروشگاه"
                             />
                         </div>
 
@@ -78,9 +243,9 @@ function HomePage() {
                     </div>
 
                 </div>
-
             </section>
 
+            {/* Features */}
             <section className="features-section container">
 
                 <div className="feature-item">
@@ -117,6 +282,7 @@ function HomePage() {
 
             </section>
 
+            {/* Categories */}
             <section className="categories-section container">
 
                 <div className="section-heading">
@@ -131,34 +297,64 @@ function HomePage() {
                     </Link>
                 </div>
 
-                <div className="categories-grid">
-
-                    {categories.map((category) => (
-                        <Link
-                            to="/categories"
-                            className="category-card"
-                            key={category.id}
+                {categoriesLoading ? (
+                    <div className="home-api-state">
+                        <LoaderCircle className="spin" size={25} />
+                        <span>در حال دریافت دسته‌بندی‌ها...</span>
+                    </div>
+                ) : categoriesError ? (
+                    <div className="home-api-state error">
+                        <p>{categoriesError}</p>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setCategoriesRetry((value) => value + 1)
+                            }
                         >
-                            <span className="category-icon">
-                                {category.icon}
-                            </span>
+                            <RefreshCw size={16} />
+                            تلاش مجدد
+                        </button>
+                    </div>
+                ) : categories.length === 0 ? (
+                    <div className="home-api-state">
+                        دسته‌بندی فعالی برای نمایش وجود ندارد.
+                    </div>
+                ) : (
+                    <div className="categories-grid">
+                        {categories.slice(0, 6).map((category) => (
+                            <Link
+                                to="/categories"
+                                className="category-card"
+                                key={category.id}
+                            >
+                                <span className="category-icon">
+                                    {category.imageUrl ? (
+                                        <img
+                                            src={category.imageUrl}
+                                            alt={category.name}
+                                        />
+                                    ) : (
+                                        getCategoryIcon(category.name)
+                                    )}
+                                </span>
 
-                            <strong>{category.name}</strong>
+                                <strong>{category.name}</strong>
 
-                            <ArrowLeftCircle size={19} />
-                        </Link>
-                    ))}
-
-                </div>
+                                <ArrowLeftCircle size={19} />
+                            </Link>
+                        ))}
+                    </div>
+                )}
 
             </section>
 
+            {/* Products */}
             <section className="products-section container">
 
                 <div className="section-heading">
                     <div>
                         <span>منتخب فروشگاه</span>
-                        <h2>محصولات پرفروش</h2>
+                        <h2>تازه‌ترین محصولات</h2>
                     </div>
 
                     <Link to="/products">
@@ -172,15 +368,35 @@ function HomePage() {
 
                     <input
                         type="search"
-                        placeholder="جستجو در محصولات این بخش..."
+                        placeholder="جستجو در محصولات..."
                         value={searchTerm}
-                        onChange={(event) => setSearchTerm(event.target.value)}
+                        onChange={(event) =>
+                            setSearchTerm(event.target.value)
+                        }
                     />
                 </div>
 
-                {filteredProducts.length > 0 ? (
+                {productsLoading ? (
+                    <div className="home-api-state">
+                        <LoaderCircle className="spin" size={25} />
+                        <span>در حال دریافت محصولات...</span>
+                    </div>
+                ) : productsError ? (
+                    <div className="home-api-state error">
+                        <p>{productsError}</p>
+                        <button
+                            type="button"
+                            onClick={() =>
+                                setProductsRetry((value) => value + 1)
+                            }
+                        >
+                            <RefreshCw size={16} />
+                            تلاش مجدد
+                        </button>
+                    </div>
+                ) : products.length > 0 ? (
                     <div className="products-grid">
-                        {filteredProducts.map((product) => (
+                        {products.map((product) => (
                             <ProductCard
                                 key={product.id}
                                 product={product}
@@ -189,21 +405,24 @@ function HomePage() {
                     </div>
                 ) : (
                     <p className="empty-search">
-                        محصولی با این نام پیدا نشد.
+                        {searchTerm.trim()
+                            ? "محصولی با این نام پیدا نشد."
+                            : "در حال حاضر محصولی برای نمایش وجود ندارد."}
                     </p>
                 )}
 
             </section>
 
+            {/* Bottom Banner */}
             <section className="bottom-banner container">
                 <div>
                     <span>پیشنهادهای ویژه</span>
                     <h2>انتخاب‌های جذاب با قیمت‌های بهتر</h2>
-                    <p>محصولات منتخب فروشگاه را از دست ندهید.</p>
+                    <p>محصولات فروشگاه را از دست ندهید.</p>
                 </div>
 
                 <Link to="/products">
-                    مشاهده پیشنهادها
+                    مشاهده محصولات
                     <ArrowLeft size={18} />
                 </Link>
             </section>

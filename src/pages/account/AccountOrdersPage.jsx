@@ -12,8 +12,6 @@ import {
 import { customerOrderService } from "../../services/api/customerOrderService";
 
 import "./AccountOrdersPage.css";
-import { useNavigate } from "react-router-dom";
-import { orderService } from "../../services/api/orderService";
 
 const PAGE_SIZE = 10;
 
@@ -26,19 +24,54 @@ const orderStatuses = {
     6: { label: "تحویل شده", className: "delivered" },
     7: { label: "لغو شده", className: "cancelled" },
     8: { label: "مسترد شده", className: "refunded" },
+    9: { label: "منقضی شده", className: "expired" },
 };
 
 function formatPrice(value) {
     return new Intl.NumberFormat("fa-IR").format(value ?? 0);
 }
 
+// تبدیل تاریخ UTC دریافتی از API
+function parseUtcDate(value) {
+    if (!value) return null;
+
+    const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(value);
+
+    return new Date(hasTimezone ? value : `${value}Z`);
+}
+
 function formatDate(value) {
     if (!value) return "-";
 
-    return new Date(value).toLocaleDateString("fa-IR");
+    const date = parseUtcDate(value);
+
+    if (!date || Number.isNaN(date.getTime())) {
+        return "-";
+    }
+
+    return date.toLocaleDateString("fa-IR");
 }
 
-function getStatus(status) {
+function isPaymentExpired(paymentExpiresAt) {
+    if (!paymentExpiresAt) return true;
+
+    const expirationDate = parseUtcDate(paymentExpiresAt);
+
+    if (!expirationDate || Number.isNaN(expirationDate.getTime())) {
+        return true;
+    }
+
+    return expirationDate.getTime() <= Date.now();
+}
+
+function getStatus(status, paymentExpiresAt) {
+    if (status === 2 && isPaymentExpired(paymentExpiresAt)) {
+        return {
+            label: "مهلت پرداخت تمام شده",
+            className: "expired",
+        };
+    }
+
     return orderStatuses[status] ?? {
         label: "نامشخص",
         className: "unknown",
@@ -67,7 +100,6 @@ function AccountOrdersPage() {
             setTotalPages(result.totalPages ?? 0);
             setTotalCount(result.totalCount ?? 0);
         } catch (err) {
-            console.error("Failed to load customer orders:", err);
             setError(
                 err.response?.data?.message ||
                 "دریافت سفارش‌ها با خطا مواجه شد."
@@ -105,6 +137,7 @@ function AccountOrdersPage() {
             {error && (
                 <div className="account-orders-error">
                     <span>{error}</span>
+
                     <button type="button" onClick={loadOrders}>
                         تلاش مجدد
                     </button>
@@ -132,20 +165,31 @@ function AccountOrdersPage() {
                     <tbody>
                         {loading ? (
                             <tr>
-                                <td colSpan="6" className="account-orders-empty">
+                                <td
+                                    colSpan="6"
+                                    className="account-orders-empty"
+                                >
                                     در حال دریافت سفارش‌ها...
                                 </td>
                             </tr>
                         ) : orders.length === 0 ? (
                             <tr>
-                                <td colSpan="6" className="account-orders-empty">
+                                <td
+                                    colSpan="6"
+                                    className="account-orders-empty"
+                                >
                                     <Package size={32} />
-                                    <span>هنوز سفارشی ثبت نکرده‌اید.</span>
+                                    <span>
+                                        هنوز سفارشی ثبت نکرده‌اید.
+                                    </span>
                                 </td>
                             </tr>
                         ) : (
                             orders.map((order) => {
-                                const status = getStatus(order.status);
+                                const status = getStatus(
+                                    order.status,
+                                    order.paymentExpiresAt
+                                );
 
                                 return (
                                     <tr key={order.id}>
@@ -153,7 +197,9 @@ function AccountOrdersPage() {
                                             {order.orderNumber}
                                         </td>
 
-                                        <td>{formatDate(order.createdAt)}</td>
+                                        <td>
+                                            {formatDate(order.createdAt)}
+                                        </td>
 
                                         <td>
                                             {formatPrice(order.itemCount)}

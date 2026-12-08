@@ -26,19 +26,52 @@ const orderStatuses = {
     6: { label: "تحویل شده", className: "delivered" },
     7: { label: "لغو شده", className: "cancelled" },
     8: { label: "مسترد شده", className: "refunded" },
+    9: { label: "منقضی شده", className: "expired" },
 };
 
 function formatPrice(value) {
     return new Intl.NumberFormat("fa-IR").format(value ?? 0);
 }
 
+// تاریخ‌های بدون منطقه زمانی دریافتی از API بر مبنای UTC هستند.
+function parseUtcDate(value) {
+    if (!value) return null;
+
+    const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(value);
+
+    return new Date(hasTimezone ? value : `${value}Z`);
+}
+
 function formatDate(value) {
     if (!value) return "-";
 
-    return new Date(value).toLocaleString("fa-IR");
+    const date = parseUtcDate(value);
+
+    if (!date || Number.isNaN(date.getTime())) return "-";
+
+    return date.toLocaleString("fa-IR");
 }
 
-function getStatus(status) {
+function isPaymentExpired(paymentExpiresAt) {
+    if (!paymentExpiresAt) return true;
+
+    const expirationDate = parseUtcDate(paymentExpiresAt);
+
+    if (!expirationDate || Number.isNaN(expirationDate.getTime())) {
+        return true;
+    }
+
+    return expirationDate.getTime() <= Date.now();
+}
+
+function getStatus(status, paymentExpiresAt) {
+    if (status === 2 && isPaymentExpired(paymentExpiresAt)) {
+        return {
+            label: "مهلت پرداخت تمام شده",
+            className: "expired",
+        };
+    }
+
     return orderStatuses[status] ?? {
         label: "نامشخص",
         className: "unknown",
@@ -71,8 +104,6 @@ function AccountOrderDetailsPage() {
                     setOrder(result);
                 }
             } catch (err) {
-                console.error("Failed to load customer order:", err);
-
                 if (active) {
                     setError(
                         err.response?.data?.message ||
@@ -113,8 +144,6 @@ function AccountOrderDetailsPage() {
                 },
             });
         } catch (err) {
-            console.error("Failed to initiate payment:", err);
-
             setPaymentError(
                 err.response?.data?.message ||
                 err.message ||
@@ -145,7 +174,21 @@ function AccountOrderDetailsPage() {
         );
     }
 
-    const status = getStatus(order.status);
+    const status = getStatus(
+        order.status,
+        order.paymentExpiresAt
+    );
+
+    const paymentExpired =
+        order.status === 9 ||
+        (order.status === 2 && isPaymentExpired(order.paymentExpiresAt));
+
+    const canPay =
+        order.status === 1 ||
+        (
+            order.status === 2 &&
+            !isPaymentExpired(order.paymentExpiresAt)
+        );
 
     return (
         <section className="account-order-details-page">
@@ -160,6 +203,7 @@ function AccountOrderDetailsPage() {
                     </Link>
 
                     <h1>جزئیات سفارش</h1>
+
                     <p>
                         شماره سفارش: {order.orderNumber}
                     </p>
@@ -175,6 +219,7 @@ function AccountOrderDetailsPage() {
             <div className="account-order-info-card">
                 <div className="account-order-info-item">
                     <Hash size={19} />
+
                     <div>
                         <span>شماره سفارش</span>
                         <strong>{order.orderNumber}</strong>
@@ -183,15 +228,30 @@ function AccountOrderDetailsPage() {
 
                 <div className="account-order-info-item">
                     <CalendarDays size={19} />
+
                     <div>
                         <span>تاریخ ثبت سفارش</span>
                         <strong>{formatDate(order.createdAt)}</strong>
                     </div>
                 </div>
 
+                {order.paymentExpiresAt && (
+                    <div className="account-order-info-item">
+                        <CalendarDays size={19} />
+
+                        <div>
+                            <span>مهلت پرداخت</span>
+                            <strong>
+                                {formatDate(order.paymentExpiresAt)}
+                            </strong>
+                        </div>
+                    </div>
+                )}
+
                 {order.updatedAt && (
                     <div className="account-order-info-item">
                         <RefreshCw size={19} />
+
                         <div>
                             <span>آخرین بروزرسانی</span>
                             <strong>{formatDate(order.updatedAt)}</strong>
@@ -199,6 +259,19 @@ function AccountOrderDetailsPage() {
                     </div>
                 )}
             </div>
+
+            {paymentExpired && (
+                <div className="account-order-expired-notice">
+                    <strong>
+                        مهلت پرداخت این سفارش به پایان رسیده است.
+                    </strong>
+
+                    <p>
+                        امکان پرداخت این سفارش وجود ندارد.
+                        وضعیت نهایی سفارش پس از بررسی تراکنش مشخص خواهد شد.
+                    </p>
+                </div>
+            )}
 
             <div className="account-order-details-grid">
                 <div className="account-order-main">
@@ -331,7 +404,7 @@ function AccountOrderDetailsPage() {
                         </p>
                     )}
 
-                    {(order.status === 1 || order.status === 2) && (
+                    {canPay && (
                         <button
                             type="button"
                             className="account-order-pay-button"

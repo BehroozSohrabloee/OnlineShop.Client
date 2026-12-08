@@ -22,6 +22,7 @@ import NotFoundPage from "../pages/not-found/NotFoundPage";
 import CheckoutPage from "../pages/checkout/CheckoutPage";
 import OrderConfirmationPage from "../pages/checkout/OrderConfirmationPage";
 import MockPaymentPage from "../pages/checkout/MockPaymentPage";
+import SpecialOffersPage from "../pages/products/SpecialOffersPage";
 
 // Customer account pages
 import AccountPage from "../pages/account/AccountPage";
@@ -29,6 +30,7 @@ import AccountDashboard from "../pages/account/AccountDashboard";
 import AccountOrdersPage from "../pages/account/AccountOrdersPage";
 import AccountOrderDetailsPage from "../pages/account/AccountOrderDetailsPage";
 import AccountAddressesPage from "../pages/account/AccountAddressesPage";
+
 
 // Admin pages
 import DashboardPage from "../pages/admin/dashboard/DashboardPage";
@@ -50,6 +52,8 @@ function AppRoutes() {
                 <Route path="/products" element={<ProductsPage />} />
 
                 <Route path="/products/:productId" element={<ProductDetailsPage />} />
+
+                <Route path="/special-offers" element={<SpecialOffersPage />} />
 
                 <Route path="/categories" element={<CategoriesStorePage />} />
 

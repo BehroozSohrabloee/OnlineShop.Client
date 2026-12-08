@@ -268,3 +268,8 @@
         flex-direction: column;
     }
 }
+.account-order-status.expired {
+    background: #fff0f0;
+    color: #b42318;
+    border: 1px solid #f2c5c2;
+}

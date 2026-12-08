@@ -46,7 +46,7 @@ function AccountAddressesPage() {
 
             setAddresses(Array.isArray(result) ? result : result.items ?? []);
         } catch (err) {
-            console.error("Failed to load addresses:", err);
+           // console.error("Failed to load addresses:", err);
             setError(
                 err.response?.data?.message ||
                 "دریافت آدرس‌ها با خطا مواجه شد."
@@ -169,7 +169,7 @@ function AccountAddressesPage() {
 
             await loadAddresses();
         } catch (err) {
-            console.error("Failed to save address:", err);
+            //console.error("Failed to save address:", err);
             setError(
                 err.response?.data?.message ||
                 "ذخیره آدرس با خطا مواجه شد."
@@ -213,7 +213,7 @@ function AccountAddressesPage() {
             setSuccess("آدرس پیش‌فرض با موفقیت تغییر کرد.");
             await loadAddresses();
         } catch (err) {
-            console.error("Failed to set default address:", err);
+           // console.error("Failed to set default address:", err);
             setError(
                 err.response?.data?.message ||
                 "تغییر آدرس پیش‌فرض با خطا مواجه شد."

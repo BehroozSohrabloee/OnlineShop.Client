@@ -134,9 +134,9 @@ function Header() {
                             دسته‌بندی‌ها
                         </NavLink>
 
-                        <Link to="/products" onClick={closeMenu}>
+                        <NavLink to="/special-offers" onClick={closeMenu}>
                             پیشنهادهای ویژه
-                        </Link>
+                        </NavLink>
                     </div>
                 </nav>
             </header>

@@ -1,287 +1,373 @@
 
-import {useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-    Search,
-    Plus,
-    FolderTree,
+    ArrowRight,
+    Folder,
+    LoaderCircle,
+    PackageSearch,
+    PenLine,
     RefreshCw,
-    Pencil,
-    Trash2,
+    Smartphone,
 } from "lucide-react";
 
-import { getCategories } from "../../services/api/categoryService";
-import CategoryFormModal from "./CategoryFormModal";
-import { deleteCategory } from "../../services/api/categoryService";
+import ProductCard from "../../components/ui/ProductCard";
+import {
+    getCategoryTree,
+    getProductsByCategory,
+} from "../../services/api/categoryService";
 
-function CategoriesPage() {
+import fallbackImage from "../../assets/images/products/headphone.jpg";
+
+function getErrorMessage(error) {
+    return (
+        error?.response?.data?.message ||
+        error?.response?.data?.title ||
+        error?.message ||
+        "خطایی در دریافت اطلاعات رخ داد."
+    );
+}
+
+function getCategoriesList(response) {
+    if (Array.isArray(response)) {
+        return response;
+    }
+
+    if (Array.isArray(response?.items)) {
+        return response.items;
+    }
+
+    if (Array.isArray(response?.data)) {
+        return response.data;
+    }
+
+    return [];
+}
+
+function flattenCategories(categories) {
+    return categories.flatMap((category) => {
+        const current = category.isActive ? [category] : [];
+        const children = Array.isArray(category.children)
+            ? flattenCategories(category.children)
+            : [];
+
+        return [...current, ...children];
+    });
+}
+
+function getCategoryIcon(categoryName) {
+    const name = categoryName || "";
+
+    if (name.includes("موبایل") || name.includes("تبلت")) {
+        return <Smartphone size={28} />;
+    }
+
+    if (name.includes("التحریر") || name.includes("نوشت")) {
+        return <PenLine size={28} />;
+    }
+
+    return <Folder size={28} />;
+}
+
+function mapCategoryProducts(products, category) {
+    return products.map((product) => {
+        const variants = Array.isArray(product.variants)
+            ? product.variants
+            : [];
+
+        const variant =
+            variants.find((item) => item.isDefault) || variants[0];
+
+        return {
+            ...product,
+            id: product.id,
+            name: product.name,
+            image:
+                product.primaryImageUrl ||
+                product.imageUrl ||
+                product.images?.[0]?.imageUrl ||
+                fallbackImage,
+            category:
+                product.categoryName ||
+                category?.name ||
+                "",
+            variantId: variant?.id || null,
+            price: Number(variant?.price ?? product.price ?? 0),
+            discountPrice:
+                variant?.discountPrice == null
+                    ? null
+                    : Number(variant.discountPrice),
+            stockQuantity: Number(variant?.stockQuantity ?? 0),
+        };
+    });
+}
+
+export default function CategoriesPage() {
     const [categories, setCategories] = useState([]);
-    const [searchTerm, setSearchTerm] = useState("");
-    const [statusFilter, setStatusFilter] = useState("all");
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
-    const [showForm, setShowForm] = useState(false);
     const [selectedCategory, setSelectedCategory] = useState(null);
+    const [products, setProducts] = useState([]);
 
-    const loadCategories = useCallback(async (signal) => {
-        try {
-            setLoading(true);
-            setError("");
+    const [categoriesLoading, setCategoriesLoading] = useState(true);
+    const [productsLoading, setProductsLoading] = useState(false);
 
-            const data = await getCategories({}, { signal });
-
-            setCategories(data);
-        } catch (err) {
-            if (err.code !== "ERR_CANCELED") {
-                setError(
-                    err.response?.data?.description ||
-                    err.response?.data?.Description ||
-                    "دریافت دسته‌بندی‌ها با خطا مواجه شد."
-                );
-            }
-        } finally {
-            if (!signal?.aborted) {
-                setLoading(false);
-            }
-        }
-    }, []);
+    const [categoriesError, setCategoriesError] = useState("");
+    const [productsError, setProductsError] = useState("");
 
     useEffect(() => {
         const controller = new AbortController();
 
-        loadCategories(controller.signal);
+        async function loadCategories() {
+            try {
+                setCategoriesLoading(true);
+                setCategoriesError("");
+
+                const response = await getCategoryTree(
+                    { isActive: true },
+                    { signal: controller.signal }
+                );
+
+                const result = getCategoriesList(response);
+                setCategories(flattenCategories(result));
+            } catch (error) {
+                if (error.code !== "ERR_CANCELED") {
+                    setCategoriesError(getErrorMessage(error));
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setCategoriesLoading(false);
+                }
+            }
+        }
+
+        loadCategories();
 
         return () => controller.abort();
-    }, [loadCategories]);
+    }, []);
 
-    const filteredCategories = useMemo(() => {
-        return categories.filter((category) => {
-            const matchesSearch =
-                category.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                category.slug?.toLowerCase().includes(searchTerm.toLowerCase());
-
-            const matchesStatus =
-                statusFilter === "all" ||
-                (statusFilter === "active" && category.isActive) ||
-                (statusFilter === "inactive" && !category.isActive);
-
-            return matchesSearch && matchesStatus;
-        });
-    }, [categories, searchTerm, statusFilter]);
-
-    const handleCreate = () => {
-        setSelectedCategory(null);
-        setShowForm(true);
-    };
-
-    const handleEdit = (category) => {
-        setSelectedCategory(category);
-        setShowForm(true);
-    };
-
-    const handleDelete = async (category) => {
-        const confirmed = window.confirm(
-            `آیا از حذف دسته‌بندی «${category.name}» مطمئن هستید؟`
-        );
-
-        if (!confirmed) return;
-
-        try {
-            await deleteCategory(category.id);
-            await loadCategories();
-        } catch (err) {
-            const data = err.response?.data;
-
-            const message =
-                data?.description ||
-                data?.Description ||
-                "حذف دسته‌بندی با خطا مواجه شد.";
-
-            window.alert(message);
+    useEffect(() => {
+        if (!selectedCategory) {
+            setProducts([]);
+            setProductsError("");
+            return;
         }
-    };
 
-    const handleFormSuccess = async () => {
-        setShowForm(false);
+        const controller = new AbortController();
+
+        async function loadCategoryProducts() {
+            try {
+                setProductsLoading(true);
+                setProductsError("");
+                setProducts([]);
+
+                const response = await getProductsByCategory(
+                    selectedCategory.id,
+                    {
+                        includeSubcategories: false,
+                        pageNumber: 1,
+                        pageSize: 20,
+                        signal: controller.signal,
+                    }
+                );
+
+                const items = Array.isArray(response?.items)
+                    ? response.items
+                    : [];
+
+                setProducts(
+                    mapCategoryProducts(items, selectedCategory)
+                );
+            } catch (error) {
+                if (error.code !== "ERR_CANCELED") {
+                    setProductsError(getErrorMessage(error));
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setProductsLoading(false);
+                }
+            }
+        }
+
+        loadCategoryProducts();
+
+        return () => controller.abort();
+    }, [selectedCategory]);
+
+    function handleSelectCategory(category) {
+        setSelectedCategory(category);
+    }
+
+    function handleBackToCategories() {
         setSelectedCategory(null);
-        await loadCategories();
-    };
-
-    const getParentName = (parentId) => {
-        if (!parentId) return "دسته‌بندی اصلی";
-
-        return (
-            categories.find((item) => item.id === parentId)?.name ||
-            "نامشخص"
-        );
-    };
+        setProducts([]);
+        setProductsError("");
+    }
 
     return (
-        <div className="admin-categories">
-            <div className="admin-page-title">
+        <main className="container store-categories-page">
+            <div className="store-categories-heading">
                 <div>
-                    <h2>مدیریت دسته‌بندی‌ها</h2>
-                    <p>ایجاد، مشاهده و مدیریت دسته‌بندی‌های فروشگاه</p>
+                    <h1>
+                        {selectedCategory
+                            ? selectedCategory.name
+                            : "دسته‌بندی محصولات"}
+                    </h1>
+
+                    <p>
+                        {selectedCategory
+                            ? selectedCategory.description ||
+                              "محصولات این دسته‌بندی را مشاهده کنید."
+                            : "دسته‌بندی موردنظر خود را انتخاب کنید."}
+                    </p>
                 </div>
 
-                <button className="admin-primary-button" onClick={handleCreate}>
-                    <Plus size={18} />
-                    دسته‌بندی جدید
-                </button>
-            </div>
-
-            <div className="admin-category-stats">
-                <div className="admin-category-stat">
-                    <span>کل دسته‌بندی‌ها</span>
-                    <strong>{categories.length}</strong>
-                </div>
-
-                <div className="admin-category-stat">
-                    <span>دسته‌بندی‌های فعال</span>
-                    <strong>
-                        {categories.filter((item) => item.isActive).length}
-                    </strong>
-                </div>
-
-                <div className="admin-category-stat">
-                    <span>دسته‌بندی‌های غیرفعال</span>
-                    <strong>
-                        {categories.filter((item) => !item.isActive).length}
-                    </strong>
-                </div>
-            </div>
-
-            <div className="admin-category-toolbar">
-                <div className="admin-search-box">
-                    <Search size={19} />
-                    <input
-                        type="text"
-                        placeholder="جستجو بر اساس نام یا Slug..."
-                        value={searchTerm}
-                        onChange={(event) => setSearchTerm(event.target.value)}
-                    />
-                </div>
-
-                <select
-                    value={statusFilter}
-                    onChange={(event) => setStatusFilter(event.target.value)}
-                >
-                    <option value="all">همه وضعیت‌ها</option>
-                    <option value="active">فعال</option>
-                    <option value="inactive">غیرفعال</option>
-                </select>
-
-                <button
-                    className="admin-refresh-button"
-                    onClick={() => loadCategories()}
-                    title="بارگذاری مجدد"
-                >
-                    <RefreshCw size={18} />
-                </button>
-            </div>
-
-            <div className="admin-category-table-wrapper">
-                {loading ? (
-                    <div className="admin-category-message">
-                        در حال دریافت اطلاعات...
-                    </div>
-                ) : error ? (
-                    <div className="admin-category-message admin-error">
-                        <p>{error}</p>
-                        <button onClick={() => loadCategories()}>
-                            تلاش مجدد
-                        </button>
-                    </div>
-                ) : filteredCategories.length === 0 ? (
-                    <div className="admin-category-message">
-                        <FolderTree size={35} />
-                        <p>دسته‌بندی‌ای پیدا نشد.</p>
-                    </div>
-                ) : (
-                    <table className="admin-category-table">
-                        <thead>
-                            <tr>
-                                <th>نام دسته‌بندی</th>
-                                <th>Slug</th>
-                                <th>دسته‌بندی والد</th>
-                                <th>وضعیت</th>
-                                <th>عملیات</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {filteredCategories.map((category) => (
-                                <tr key={category.id}>
-                                    <td>
-                                        <div className="admin-category-name">
-                                            <FolderTree size={19} />
-                                            <strong>{category.name}</strong>
-                                        </div>
-                                    </td>
-
-                                    <td>
-                                        <span className="admin-category-slug">
-                                            {category.slug}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        {getParentName(category.parentCategoryId)}
-                                    </td>
-
-                                    <td>
-                                        <span
-                                            className={`admin-status ${category.isActive
-                                                    ? "active"
-                                                    : "inactive"
-                                                }`}
-                                        >
-                                            {category.isActive ? "فعال" : "غیرفعال"}
-                                        </span>
-                                    </td>
-
-                                    <td>
-                                        <div className="admin-category-actions">
-                                            <button
-                                                title="ویرایش"
-                                                onClick={() => handleEdit(category)}
-                                            >
-                                                <Pencil size={17} />
-                                            </button>
-
-                                            <button
-                                                title="حذف"
-                                                onClick={() => handleDelete(category)}
-                                            >
-                                                <Trash2 size={17} />
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
+                {selectedCategory && (
+                    <button
+                        type="button"
+                        className="store-category-back"
+                        onClick={handleBackToCategories}
+                    >
+                        <ArrowRight size={18} />
+                        بازگشت به دسته‌بندی‌ها
+                    </button>
                 )}
             </div>
 
-            <div className="admin-category-footer">
-                تعداد نتایج: {filteredCategories.length}
-            </div>
+            {!selectedCategory && (
+                <>
+                    {categoriesLoading && (
+                        <div className="store-category-state">
+                            <LoaderCircle className="spin" size={28} />
+                            <span>در حال دریافت دسته‌بندی‌ها...</span>
+                        </div>
+                    )}
 
-            {showForm && (
-                <CategoryFormModal
-                    category={selectedCategory}
-                    categories={categories}
-                    onClose={() => {
-                        setShowForm(false);
-                        setSelectedCategory(null);
-                    }}
-                    onSuccess={handleFormSuccess}
-                />
+                    {!categoriesLoading && categoriesError && (
+                        <div className="store-category-state error">
+                            <p>{categoriesError}</p>
+                            <button
+                                type="button"
+                                onClick={() => window.location.reload()}
+                            >
+                                <RefreshCw size={16} />
+                                تلاش مجدد
+                            </button>
+                        </div>
+                    )}
+
+                    {!categoriesLoading &&
+                        !categoriesError &&
+                        categories.length === 0 && (
+                            <div className="store-category-state">
+                                <PackageSearch size={32} />
+                                <p>در حال حاضر دسته‌بندی فعالی وجود ندارد.</p>
+                            </div>
+                        )}
+
+                    {!categoriesLoading &&
+                        !categoriesError &&
+                        categories.length > 0 && (
+                            <div className="store-categories-grid">
+                                {categories.map((category) => (
+                                    <button
+                                        type="button"
+                                        key={category.id}
+                                        className="store-category-card"
+                                        onClick={() =>
+                                            handleSelectCategory(category)
+                                        }
+                                    >
+                                        <div className="store-category-icon">
+                                            {category.imageUrl ? (
+                                                <img
+                                                    src={category.imageUrl}
+                                                    alt={category.name}
+                                                />
+                                            ) : (
+                                                getCategoryIcon(category.name)
+                                            )}
+                                        </div>
+
+                                        <div className="store-category-info">
+                                            <h3>{category.name}</h3>
+                                            <p>
+                                                {category.description ||
+                                                    "مشاهده محصولات"}
+                                            </p>
+                                        </div>
+
+                                        <ArrowRight
+                                            className="store-category-arrow"
+                                            size={18}
+                                        />
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                </>
             )}
 
-        </div>
+            {selectedCategory && (
+                <section className="store-category-products">
+                    {productsLoading && (
+                        <div className="store-category-state">
+                            <LoaderCircle className="spin" size={28} />
+                            <span>در حال دریافت محصولات...</span>
+                        </div>
+                    )}
+
+                    {!productsLoading && productsError && (
+                        <div className="store-category-state error">
+                            <p>{productsError}</p>
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    const category = selectedCategory;
+                                    setSelectedCategory(null);
+
+                                    setTimeout(() => {
+                                        setSelectedCategory(category);
+                                    }, 0);
+                                }}
+                            >
+                                <RefreshCw size={16} />
+                                تلاش مجدد
+                            </button>
+                        </div>
+                    )}
+
+                    {!productsLoading &&
+                        !productsError &&
+                        products.length === 0 && (
+                            <div className="store-category-state">
+                                <PackageSearch size={32} />
+                                <p>
+                                    هنوز محصولی در این دسته‌بندی ثبت نشده است.
+                                </p>
+                            </div>
+                        )}
+
+                    {!productsLoading &&
+                        !productsError &&
+                        products.length > 0 && (
+                            <>
+                                <div className="store-category-products-heading">
+                                    <h2>محصولات {selectedCategory.name}</h2>
+                                    <span>
+                                        {products.length} محصول
+                                    </span>
+                                </div>
+
+                                <div className="products-grid">
+                                    {products.map((product) => (
+                                        <ProductCard
+                                            key={product.id}
+                                            product={product}
+                                        />
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                </section>
+            )}
+        </main>
     );
 }
-
-export default CategoriesPage;

@@ -41,7 +41,7 @@ export default function ProductVariantFormModal({
         event.preventDefault();
         event.stopPropagation();
 
-        console.log("Variant form submitted");
+        //console.log("Variant form submitted");
 
         setError("");
 
