@@ -32,7 +32,7 @@ const getErrorMessage = (error, fallback) =>
     error?.response?.data?.detail ||
     fallback;
 
-export default function ProductVariantsEditor({ productId }) {
+export default function ProductVariantsEditor({ productId, onVariantsChange }) {
     const [variants, setVariants] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -53,21 +53,31 @@ export default function ProductVariantsEditor({ productId }) {
             setError("");
 
             const data = await getProductVariants(productId, { signal });
-            console.log(data)
 
-            setVariants(Array.isArray(data) ? data : data?.items ?? []);
+            const updatedVariants = Array.isArray(data)
+                ? data
+                : data?.items ?? [];
+
+            setVariants(updatedVariants);
+
+            // اطلاع دادن لیست جدید به کامپوننت والد
+            onVariantsChange?.(updatedVariants);
+
         } catch (err) {
             if (err?.code === "ERR_CANCELED") return;
 
             setError(
-                getErrorMessage(err, "دریافت واریانت‌های محصول ناموفق بود.")
+                getErrorMessage(
+                    err,
+                    "دریافت واریانت‌های محصول ناموفق بود."
+                )
             );
         } finally {
             if (!signal?.aborted) {
                 setLoading(false);
             }
         }
-    }, [productId]);
+    }, [productId, onVariantsChange]);
 
     useEffect(() => {
         const controller = new AbortController();

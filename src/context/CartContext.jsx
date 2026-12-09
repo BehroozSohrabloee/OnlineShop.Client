@@ -105,11 +105,16 @@ export function CartProvider({ children }) {
     );
 
     // بارگذاری سبد متعلق به کاربر فعلی
+
     useEffect(() => {
         let cancelled = false;
 
         async function loadCart() {
             const savedCartId = localStorage.getItem(storageKey);
+            const guestStorageKey = `${CART_STORAGE_KEY}:guest`;
+            const guestCartId = isAuthenticated
+                ? localStorage.getItem(guestStorageKey)
+                : null;
 
             setCartState({
                 ownerKey,
@@ -118,29 +123,65 @@ export function CartProvider({ children }) {
             });
 
             setError(null);
-
-            if (!savedCartId) {
-                setLoading(false);
-                return;
-            }
-
             setLoading(true);
 
             try {
-                const cart = await cartService.getCart(savedCartId);
+                let targetCartId = savedCartId;
+
+                // اگر کاربر وارد شده و سبد مهمان دارد، ابتدا ادغام می‌کنیم.
+                if (guestCartId) {
+                    try {
+                        const result = await cartService.mergeGuestCart(guestCartId);
+
+                        if (cancelled) return;
+
+                        targetCartId = result?.cartId;
+
+                        if (!targetCartId) {
+                            throw new Error("شناسه سبد ادغام‌شده دریافت نشد.");
+                        }
+
+                        localStorage.setItem(storageKey, targetCartId);
+                        localStorage.removeItem(guestStorageKey);
+                    } catch (mergeError) {
+                        if (cancelled) return;
+
+                        // در صورت خطای ادغام، سبد مهمان را حذف نمی‌کنیم.
+                        setError(mergeError.message || "ادغام سبد مهمان انجام نشد.");
+
+                        // اگر شناسه سبد کاربر را نداریم، از سرور دریافت می‌کنیم.
+                        if (!targetCartId) {
+                            const result = await cartService.createCart();
+                            targetCartId = result?.cartId ?? result?.id;
+                        }
+                    }
+                }
+
+                if (!targetCartId) {
+                    if (!cancelled) {
+                        setCartState({
+                            ownerKey,
+                            cartId: null,
+                            cartItems: [],
+                        });
+                    }
+                    return;
+                }
+
+                const cart = await cartService.getCart(targetCartId);
 
                 if (!cancelled) {
+                    localStorage.setItem(storageKey, targetCartId);
+
                     setCartState({
                         ownerKey,
-                        cartId: savedCartId,
+                        cartId: targetCartId,
                         cartItems: mapCartResponse(cart),
                     });
                 }
             } catch (err) {
                 if (!cancelled) {
-                    // شناسه نامعتبر یا غیرقابل دسترس را از حافظه محلی کنار می‌گذاریم.
-                    localStorage.removeItem(storageKey);
-
+                    // شناسه سبد مهمان را در اینجا حذف نمی‌کنیم.
                     setCartState({
                         ownerKey,
                         cartId: null,
@@ -161,7 +202,8 @@ export function CartProvider({ children }) {
         return () => {
             cancelled = true;
         };
-    }, [ownerKey, storageKey]);
+    }, [ownerKey, storageKey, isAuthenticated]);
+
 
     // ایجاد یا دریافت سبد خرید
     const getOrCreateCart = useCallback(async () => {

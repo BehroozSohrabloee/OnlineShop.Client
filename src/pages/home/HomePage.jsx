@@ -194,6 +194,8 @@ function HomePage() {
                 const items = Array.isArray(response?.items)
                     ? response.items
                     : [];
+                 
+                //console.log(items)     
 
                 setProducts(mapProducts(items));
             } catch (error) {

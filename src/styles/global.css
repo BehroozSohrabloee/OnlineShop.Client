@@ -2970,4 +2970,70 @@ img {
     }
 }
 
+.cart-page {
+    width: min(1200px, 94%);
+    margin: 35px auto 60px;
+}
 
+.cart-header {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 22px 26px;
+    margin-bottom: 24px;
+}
+
+.cart-items {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 10px 24px 24px;
+}
+
+.cart-item {
+    padding: 24px 0;
+    border-bottom: 1px solid #eef0f3;
+}
+
+.cart-summary {
+    margin-top: 0;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.04);
+}
+
+.cart-summary h2 {
+    font-size: 18px;
+    margin-bottom: 24px;
+}
+
+.clear-cart-button {
+    margin-top: 20px;
+}
+
+.admin-logout-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #fff;
+    color: #dc2626;
+    font: inherit;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.admin-logout-button:hover {
+    background: #fef2f2;
+    border-color: #fecaca;
+}
+
+.admin-logout-button:focus-visible {
+    outline: 2px solid #dc2626;
+    outline-offset: 2px;
+}

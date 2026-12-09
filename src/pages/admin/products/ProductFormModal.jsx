@@ -1,6 +1,5 @@
 
 import "./ProductFormModal.css";
-import { useEffect, useState } from "react";
 import { X, Save } from "lucide-react";
 
 import {
@@ -14,6 +13,7 @@ import ProductAttributesEditor from "./ProductAttributesEditor";
 import ProductVariantAttributesEditor from "./ProductVariantAttributesEditor";
 import ProductVariantsEditor from "./ProductVariantsEditor";
 import ProductImagesEditor from "./ProductImagesEditor";
+import { useCallback, useEffect, useState } from "react";
 
 const initialForm = {
     name: "",
@@ -40,6 +40,10 @@ function ProductFormModal({ product, onClose, onSuccess }) {
     const [error, setError] = useState("");
     const [productAttributes, setProductAttributes] = useState([]);
     const [productVariants, setProductVariants] = useState([]);
+
+    const handleVariantsChange = useCallback((variants) => {
+    setProductVariants(variants);
+     }, []);
 
     useEffect(() => {
         let cancelled = false;
@@ -482,6 +486,7 @@ function ProductFormModal({ product, onClose, onSuccess }) {
                         {isEdit && (
                             <ProductVariantsEditor
                                 productId={product.id}
+                                onVariantsChange={handleVariantsChange}
                             />
                         )}
 

@@ -24,6 +24,16 @@ export const cartService = {
         });
     },
 
+    async mergeGuestCart(guestCartId) {
+        return request({
+            method: "POST",
+            url: "/cart/merge",
+            data: {
+                guestCartId,
+            },
+        });
+    },
+
     async getCart(cartId) {
         return request({
             method: "GET",

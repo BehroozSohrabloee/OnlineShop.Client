@@ -1,5 +1,7 @@
-import { Menu, Bell, UserCircle } from "lucide-react";
-import { useLocation } from "react-router-dom";
+
+import { Menu, Bell, UserCircle, LogOut } from "lucide-react";
+import { useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 const pageTitles = {
     "/admin": "داشبورد",
@@ -12,9 +14,15 @@ const pageTitles = {
 
 function AdminHeader({ onMenuClick }) {
     const location = useLocation();
+    const navigate = useNavigate();
+    const { user, logout } = useAuth();
 
-    const pageTitle =
-        pageTitles[location.pathname] || "پنل مدیریت";
+    const pageTitle = pageTitles[location.pathname] || "پنل مدیریت";
+
+    const handleLogout = () => {
+        logout();
+        navigate("/login", { replace: true });
+    };
 
     return (
         <header className="admin-header">
@@ -43,12 +51,23 @@ function AdminHeader({ onMenuClick }) {
 
                 <div className="admin-user">
                     <UserCircle size={27} />
-
                     <div>
-                        <strong>مدیر فروشگاه</strong>
+                        <strong>
+                            {user?.fullName || user?.userName || "مدیر فروشگاه"}
+                        </strong>
                         <span>مدیر سیستم</span>
                     </div>
                 </div>
+
+                <button
+                    className="admin-logout-button"
+                    onClick={handleLogout}
+                    title="خروج از حساب کاربری"
+                    aria-label="خروج از حساب کاربری"
+                >
+                    <LogOut size={19} />
+                    <span>خروج</span>
+                </button>
             </div>
         </header>
     );

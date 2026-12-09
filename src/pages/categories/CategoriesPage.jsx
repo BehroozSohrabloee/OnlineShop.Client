@@ -17,6 +17,7 @@ import {
 } from "../../services/api/categoryService";
 
 import fallbackImage from "../../assets/images/products/headphone.jpg";
+import { resolveImageUrl } from "../../utils/imageUrl";
 
 function getErrorMessage(error) {
     return (
@@ -77,15 +78,18 @@ function mapCategoryProducts(products, category) {
         const variant =
             variants.find((item) => item.isDefault) || variants[0];
 
+        const imageUrl =
+            product.primaryImageUrl ||
+            product.imageUrl ||
+            product.images?.[0]?.imageUrl;
+
         return {
             ...product,
             id: product.id,
             name: product.name,
-            image:
-                product.primaryImageUrl ||
-                product.imageUrl ||
-                product.images?.[0]?.imageUrl ||
-                fallbackImage,
+            image: imageUrl
+                ? resolveImageUrl(imageUrl)
+                : fallbackImage,
             category:
                 product.categoryName ||
                 category?.name ||
