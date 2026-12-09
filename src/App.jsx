@@ -7,13 +7,13 @@ import { AuthProvider } from "./context/AuthContext";
 
 function App() {
     return (
+    <AuthProvider>
         <CartProvider>
-            <AuthProvider>
-                <BrowserRouter>
-                    <AppRoutes />
-                </BrowserRouter>
-            </AuthProvider>
+            <BrowserRouter>
+                <AppRoutes />
+            </BrowserRouter>
         </CartProvider>
+    </AuthProvider>
     );
 }
 

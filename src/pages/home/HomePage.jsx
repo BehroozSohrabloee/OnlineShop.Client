@@ -22,6 +22,7 @@ import { getCategoryTree } from "../../services/api/categoryService";
 import { getProducts } from "../../services/api/productService";
 import heroImage from "../../assets/images/heroImage.png";
 import fallbackImage from "../../assets/images/products/headphone.jpg";
+import { resolveImageUrl } from "../../utils/imageUrl";
 
 function getCategoriesList(response) {
     if (Array.isArray(response)) return response;
@@ -67,28 +68,44 @@ function mapProducts(products) {
         const variant =
             variants.find((item) => item.isDefault) || variants[0];
 
-        const price = Number(variant?.price ?? product.price ?? 0);
+        const price = Number(
+            variant?.price ?? product.price ?? 0
+        );
 
         const discountPrice =
-            variant?.discountPrice == null
-                ? null
-                : Number(variant.discountPrice);
+            variant?.discountPrice !== undefined
+                ? variant.discountPrice == null
+                    ? null
+                    : Number(variant.discountPrice)
+                : product.discountPrice == null
+                    ? null
+                    : Number(product.discountPrice);
+
+        const stockQuantity = Number(
+            variant?.stockQuantity ?? product.stockQuantity ?? 0
+        );
+
+        const variantId =
+            variant?.id || product.defaultVariantId || null;
+
+        const imageUrl =
+            product.primaryImageUrl ||
+            product.imageUrl ||
+            product.images?.[0]?.imageUrl ||
+            product.images?.[0]?.url;
 
         return {
             ...product,
             id: product.id,
             name: product.name,
-            image:
-                product.primaryImageUrl ||
-                product.imageUrl ||
-                product.images?.[0]?.imageUrl ||
-                product.images?.[0]?.url ||
-                fallbackImage,
+            image: imageUrl
+                ? resolveImageUrl(imageUrl)
+                : fallbackImage,
             category: product.categoryName || "",
-            variantId: variant?.id || null,
+            variantId,
             price,
             discountPrice,
-            stockQuantity: Number(variant?.stockQuantity ?? 0),
+            stockQuantity,
             badge: product.isFeatured
                 ? "ویژه"
                 : discountPrice !== null && discountPrice < price
