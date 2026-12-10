@@ -14,6 +14,7 @@ import ProductVariantAttributesEditor from "./ProductVariantAttributesEditor";
 import ProductVariantsEditor from "./ProductVariantsEditor";
 import ProductImagesEditor from "./ProductImagesEditor";
 import { useCallback, useEffect, useState } from "react";
+import { useNotification } from "../../../context/NotificationContext";
 
 const initialForm = {
     name: "",
@@ -40,6 +41,7 @@ function ProductFormModal({ product, onClose, onSuccess }) {
     const [error, setError] = useState("");
     const [productAttributes, setProductAttributes] = useState([]);
     const [productVariants, setProductVariants] = useState([]);
+    const { notify } = useNotification();
 
     const handleVariantsChange = useCallback((variants) => {
     setProductVariants(variants);
@@ -214,7 +216,11 @@ function ProductFormModal({ product, onClose, onSuccess }) {
                     ],
                 });
             }
-
+            notify.success(
+                isEdit
+                    ? "اطلاعات کالا با موفقیت ویرایش شد."
+                    : "کالای جدید با موفقیت ایجاد شد."
+            );
             onSuccess();
         } catch (err) {
             const status = err.response?.status;

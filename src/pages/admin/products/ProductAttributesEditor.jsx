@@ -10,8 +10,11 @@ import {
 import {
     assignProductAttributeValue,
     updateProductAttributeValue,
-    deleteProductAttributeValue, getProductById,
+    deleteProductAttributeValue,
+    getProductById,
 } from "../../../services/api/productService";
+
+import { useNotification } from "../../../context/NotificationContext";
 
 import "./ProductAttributesEditor.css";
 
@@ -22,6 +25,8 @@ function ProductAttributesEditor({
     initialAttributes = [],
     onChanged,
 }) {
+    const { notify, confirm } = useNotification();
+
     const [attributes, setAttributes] = useState([]);
     const [optionsByAttribute, setOptionsByAttribute] = useState({});
     const [assignedAttributes, setAssignedAttributes] = useState(initialAttributes);
@@ -30,7 +35,6 @@ function ProductAttributesEditor({
     const [savingId, setSavingId] = useState(null);
     const [deletingId, setDeletingId] = useState(null);
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
 
     useEffect(() => {
         setAssignedAttributes(initialAttributes ?? []);
@@ -78,7 +82,9 @@ function ProductAttributesEditor({
                     );
                 }
             } finally {
-                if (!cancelled) setLoading(false);
+                if (!cancelled) {
+                    setLoading(false);
+                }
             }
         };
 
@@ -123,8 +129,9 @@ function ProductAttributesEditor({
             };
         }
 
-       // const options = optionsByAttribute[attribute.id] ?? [];
-        const options = (optionsByAttribute[attribute.id] ?? []).filter((option) => option.isActive);
+        const options = (optionsByAttribute[attribute.id] ?? []).filter(
+            (option) => option.isActive
+        );
 
         return {
             mode: options.length > 0 ? "option" : "custom",
@@ -174,7 +181,9 @@ function ProductAttributesEditor({
                 : null;
 
         if (!optionId && !customValue) {
-            setError(`برای ویژگی «${attribute.name}» یک مقدار انتخاب یا وارد کنید.`);
+            setError(
+                `برای ویژگی «${attribute.name}» یک مقدار انتخاب یا وارد کنید.`
+            );
             return;
         }
 
@@ -186,7 +195,6 @@ function ProductAttributesEditor({
         try {
             setSavingId(attribute.id);
             setError("");
-            setSuccess("");
 
             const payload = {
                 productAttributeId: attribute.id,
@@ -204,21 +212,16 @@ function ProductAttributesEditor({
                 await assignProductAttributeValue(productId, payload);
             }
 
-            setSuccess(`ویژگی «${attribute.name}» ذخیره شد.`);
-
-
             const updatedProduct = await getProductById(productId);
 
             setAssignedAttributes(updatedProduct.attributes ?? []);
             setDrafts({});
-            onChanged?.();
 
-
-
+            notify.success(`ویژگی «${attribute.name}» ذخیره شد.`);
 
             onChanged?.();
         } catch (err) {
-            setError(
+            notify.error(
                 getErrorMessage(err, "ذخیره ویژگی با خطا مواجه شد.")
             );
         } finally {
@@ -231,14 +234,19 @@ function ProductAttributesEditor({
 
         if (!existing) return;
 
-        if (!window.confirm(`ویژگی «${attribute.name}» حذف شود؟`)) {
-            return;
-        }
+        const confirmed = await confirm({
+            title: "حذف ویژگی",
+            message: `آیا از حذف ویژگی «${attribute.name}» اطمینان دارید؟`,
+            confirmText: "بله، حذف شود",
+            cancelText: "انصراف",
+            danger: true,
+        });
+
+        if (!confirmed) return;
 
         try {
             setDeletingId(attribute.id);
             setError("");
-            setSuccess("");
 
             await deleteProductAttributeValue(productId, existing.id);
 
@@ -252,10 +260,11 @@ function ProductAttributesEditor({
                 return next;
             });
 
-            setSuccess(`ویژگی «${attribute.name}» حذف شد.`);
+            notify.success(`ویژگی «${attribute.name}» حذف شد.`);
+
             onChanged?.();
         } catch (err) {
-            setError(
+            notify.error(
                 getErrorMessage(err, "حذف ویژگی با خطا مواجه شد.")
             );
         } finally {
@@ -289,12 +298,6 @@ function ProductAttributesEditor({
                 </div>
             )}
 
-            {success && (
-                <div className="admin-product-attributes__message is-success">
-                    {success}
-                </div>
-            )}
-
             {!productId && (
                 <div className="admin-product-attributes__notice">
                     برای افزودن ویژگی، ابتدا کالا را ذخیره کنید.
@@ -309,6 +312,7 @@ function ProductAttributesEditor({
                 <div className="admin-product-attributes__list">
                     {attributes.map((attribute) => {
                         const options = optionsByAttribute[attribute.id] ?? [];
+
                         const activeOptions = options.filter(
                             (option) => option.isActive
                         );
@@ -358,9 +362,11 @@ function ProductAttributesEditor({
                                         <span>نوع مقدار</span>
 
                                         <select
-                                            value={draft.mode === "custom"
-                                                ? CUSTOM_VALUE
-                                                : "option"}
+                                            value={
+                                                draft.mode === "custom"
+                                                    ? CUSTOM_VALUE
+                                                    : "option"
+                                            }
                                             onChange={(event) => {
                                                 const mode =
                                                     event.target.value === CUSTOM_VALUE
@@ -385,7 +391,8 @@ function ProductAttributesEditor({
                                     </label>
                                 )}
 
-                                {draft.mode === "option" && activeOptions.length > 0 ? (
+                                {draft.mode === "option" &&
+                                activeOptions.length > 0 ? (
                                     <label className="admin-product-attributes__field">
                                         <span>مقدار ویژگی</span>
 
@@ -409,7 +416,9 @@ function ProductAttributesEditor({
                                                     disabled={!option.isActive}
                                                 >
                                                     {option.displayName || option.value}
-                                                    {!option.isActive ? " (غیرفعال)" : ""}
+                                                    {!option.isActive
+                                                        ? " (غیرفعال)"
+                                                        : ""}
                                                 </option>
                                             ))}
                                         </select>
@@ -441,7 +450,12 @@ function ProductAttributesEditor({
                                             savingId === attribute.id
                                         }
                                     >
-                                        {existing ? <Save size={16} /> : <Plus size={16} />}
+                                        {existing ? (
+                                            <Save size={16} />
+                                        ) : (
+                                            <Plus size={16} />
+                                        )}
+
                                         {savingId === attribute.id
                                             ? "در حال ذخیره..."
                                             : existing

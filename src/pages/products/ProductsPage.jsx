@@ -6,10 +6,13 @@ import ProductCard from "../../components/ui/ProductCard";
 import ProductFilters from "../../components/ui/ProductFilters";
 import { getProducts } from "../../services/api/productService";
 import { resolveImageUrl } from "../../utils/imageUrl";
+import { useNotification } from "../../context/NotificationContext";
 
 const PAGE_SIZE = 8;
 
 function ProductsPage() {
+    const { notify } = useNotification();
+
     const [searchTerm, setSearchTerm] = useState("");
     const [selectedCategory, setSelectedCategory] = useState("all");
     const [sortBy, setSortBy] = useState("default");
@@ -86,11 +89,13 @@ function ProductsPage() {
                 );
             } catch (err) {
                 if (!controller.signal.aborted) {
-                    setError(
+                    const errorMessage =
                         err.response?.data?.message ||
                         err.message ||
-                        "خطا در دریافت محصولات"
-                    );
+                        "خطا در دریافت محصولات";
+
+                    setError(errorMessage);
+                    notify.error(errorMessage);
                 }
             } finally {
                 if (!controller.signal.aborted) {
@@ -102,7 +107,7 @@ function ProductsPage() {
         fetchProducts();
 
         return () => controller.abort();
-    }, [searchTerm, currentPage, sortBy, reloadKey]);
+    }, [searchTerm, currentPage, sortBy, reloadKey, notify]);
 
     const handleSearchChange = (value) => {
         setSearchTerm(value);

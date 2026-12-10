@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { X, Save } from "lucide-react";
+import { useNotification } from "../../../context/NotificationContext";
 import "./ProductVariantFormModal.css";
 
 const createInitialForm = (variant) => ({
@@ -19,6 +20,8 @@ export default function ProductVariantFormModal({
     saving = false,
 }) {
     const isEdit = Boolean(variant);
+
+    const { notify } = useNotification();
 
     const [form, setForm] = useState(() => createInitialForm(variant));
     const [error, setError] = useState("");
@@ -40,8 +43,6 @@ export default function ProductVariantFormModal({
     const handleSubmit = async (event) => {
         event.preventDefault();
         event.stopPropagation();
-
-        //console.log("Variant form submitted");
 
         setError("");
 
@@ -94,12 +95,14 @@ export default function ProductVariantFormModal({
                 isActive: Boolean(form.isActive),
             });
         } catch (err) {
-            setError(
+            const message =
                 err?.response?.data?.message ||
                 err?.response?.data?.title ||
                 err?.message ||
-                "ذخیره واریانت با خطا مواجه شد."
-            );
+                "ذخیره واریانت با خطا مواجه شد.";
+
+            setError(message);
+            notify.error(message);
         }
     };
 

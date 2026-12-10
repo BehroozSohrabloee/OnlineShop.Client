@@ -21,6 +21,8 @@ import {
 } from "../../../services/api/productService";
 
 import ProductVariantFormModal from "./ProductVariantFormModal";
+import { useNotification } from "../../../context/NotificationContext";
+
 import "./ProductVariantsEditor.css";
 
 const formatPrice = (value) =>
@@ -32,7 +34,12 @@ const getErrorMessage = (error, fallback) =>
     error?.response?.data?.detail ||
     fallback;
 
-export default function ProductVariantsEditor({ productId, onVariantsChange }) {
+export default function ProductVariantsEditor({
+    productId,
+    onVariantsChange,
+}) {
+    const { notify, confirm } = useNotification();
+
     const [variants, setVariants] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -62,9 +69,13 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
 
             // اطلاع دادن لیست جدید به کامپوننت والد
             onVariantsChange?.(updatedVariants);
-
         } catch (err) {
-            if (err?.code === "ERR_CANCELED") return;
+            if (
+                err?.code === "ERR_CANCELED" ||
+                signal?.aborted
+            ) {
+                return;
+            }
 
             setError(
                 getErrorMessage(
@@ -105,11 +116,9 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
     };
 
     const handleSaveVariant = async (data) => {
-
-          console.log("handleSaveVariant called:", data);
-
         try {
             setSaving(true);
+            setError("");
 
             if (selectedVariant) {
                 await updateProductVariant(
@@ -126,10 +135,20 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
 
             setFormOpen(false);
             setSelectedVariant(null);
+
+            notify.success(
+                selectedVariant
+                    ? "واریانت با موفقیت ویرایش شد."
+                    : "واریانت جدید با موفقیت ایجاد شد."
+            );
+
             await loadVariants();
         } catch (err) {
-            throw new Error(
-                getErrorMessage(err, "ذخیره واریانت با خطا مواجه شد.")
+            notify.error(
+                getErrorMessage(
+                    err,
+                    "ذخیره واریانت با خطا مواجه شد."
+                )
             );
         } finally {
             setSaving(false);
@@ -137,9 +156,13 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
     };
 
     const handleDelete = async (variant) => {
-        const confirmed = window.confirm(
-            `آیا از حذف واریانت «${variant.name || variant.sku}» مطمئن هستید؟`
-        );
+        const confirmed = await confirm({
+            title: "حذف واریانت",
+            message: `آیا از حذف واریانت «${variant.name || variant.sku}» مطمئن هستید؟`,
+            confirmText: "بله، حذف شود",
+            cancelText: "انصراف",
+            danger: true,
+        });
 
         if (!confirmed) return;
 
@@ -147,10 +170,16 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
             setError("");
 
             await deleteProductVariant(productId, variant.id);
+
+            notify.success("واریانت با موفقیت حذف شد.");
+
             await loadVariants();
         } catch (err) {
-            setError(
-                getErrorMessage(err, "حذف واریانت با خطا مواجه شد.")
+            notify.error(
+                getErrorMessage(
+                    err,
+                    "حذف واریانت با خطا مواجه شد."
+                )
             );
         }
     };
@@ -158,9 +187,12 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
     const handleSetDefault = async (variant) => {
         if (variant.isDefault) return;
 
-        const confirmed = window.confirm(
-            `آیا می‌خواهی «${variant.name || variant.sku}» به‌عنوان واریانت پیش‌فرض انتخاب شود؟`
-        );
+        const confirmed = await confirm({
+            title: "تغییر واریانت پیش‌فرض",
+            message: `آیا می‌خواهی «${variant.name || variant.sku}» به‌عنوان واریانت پیش‌فرض انتخاب شود؟`,
+            confirmText: "تأیید",
+            cancelText: "انصراف",
+        });
 
         if (!confirmed) return;
 
@@ -168,10 +200,18 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
             setError("");
 
             await setDefaultProductVariant(productId, variant.id);
+
+            notify.success(
+                "واریانت پیش‌فرض با موفقیت تغییر کرد."
+            );
+
             await loadVariants();
         } catch (err) {
-            setError(
-                getErrorMessage(err, "تغییر واریانت پیش‌فرض ناموفق بود.")
+            notify.error(
+                getErrorMessage(
+                    err,
+                    "تغییر واریانت پیش‌فرض ناموفق بود."
+                )
             );
         }
     };
@@ -198,7 +238,9 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
         const quantity = Number(stockQuantity);
 
         if (!Number.isInteger(quantity) || quantity <= 0) {
-            setStockError("مقدار تغییر موجودی باید عدد صحیح و بزرگ‌تر از صفر باشد.");
+            setStockError(
+                "مقدار تغییر موجودی باید عدد صحیح و بزرگ‌تر از صفر باشد."
+            );
             return;
         }
 
@@ -206,7 +248,9 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
             stockOperation === "Decrease" &&
             quantity > stockVariant.stockQuantity
         ) {
-            setStockError("مقدار کاهش نمی‌تواند از موجودی فعلی بیشتر باشد.");
+            setStockError(
+                "مقدار کاهش نمی‌تواند از موجودی فعلی بیشتر باشد."
+            );
             return;
         }
 
@@ -222,17 +266,31 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
 
             setStockVariant(null);
             setStockQuantity("");
+
+            notify.success(
+                stockOperation === "Increase"
+                    ? "موجودی واریانت با موفقیت افزایش یافت."
+                    : "موجودی واریانت با موفقیت کاهش یافت."
+            );
+
             await loadVariants();
         } catch (err) {
             const code = err?.response?.data?.code;
 
             if (code === "ProductVariant.InsufficientStock") {
-                setStockError("موجودی کافی برای این کاهش وجود ندارد.");
-            } else if (code === "ProductVariant.StockOverflow") {
-                setStockError("موجودی از حداکثر مقدار مجاز بیشتر می‌شود.");
-            } else {
                 setStockError(
-                    getErrorMessage(err, "تغییر موجودی با خطا مواجه شد.")
+                    "موجودی کافی برای این کاهش وجود ندارد."
+                );
+            } else if (code === "ProductVariant.StockOverflow") {
+                setStockError(
+                    "موجودی از حداکثر مقدار مجاز بیشتر می‌شود."
+                );
+            } else {
+                notify.error(
+                    getErrorMessage(
+                        err,
+                        "تغییر موجودی با خطا مواجه شد."
+                    )
                 );
             }
         } finally {
@@ -285,7 +343,10 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
             ) : variants.length === 0 ? (
                 <div className="admin-variants-state">
                     <Package size={30} />
-                    <span>واریانتی برای این محصول ثبت نشده است.</span>
+                    <span>
+                        واریانتی برای این محصول ثبت نشده است.
+                    </span>
+
                     <button
                         type="button"
                         className="admin-variants-btn admin-variants-btn--primary"
@@ -328,7 +389,9 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
                                                 : "admin-variant-badge--inactive"
                                         }`}
                                     >
-                                        {variant.isActive ? "فعال" : "غیرفعال"}
+                                        {variant.isActive
+                                            ? "فعال"
+                                            : "غیرفعال"}
                                     </span>
                                 </div>
                             </div>
@@ -363,7 +426,9 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
                                     <button
                                         type="button"
                                         className="admin-variants-action admin-variants-action--default"
-                                        onClick={() => handleSetDefault(variant)}
+                                        onClick={() =>
+                                            handleSetDefault(variant)
+                                        }
                                     >
                                         <Star size={15} />
                                         تعیین پیش‌فرض
@@ -373,7 +438,9 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
                                 <button
                                     type="button"
                                     className="admin-variants-action"
-                                    onClick={() => openStockForm(variant, "Increase")}
+                                    onClick={() =>
+                                        openStockForm(variant, "Increase")
+                                    }
                                 >
                                     <ArrowUp size={15} />
                                     افزایش موجودی
@@ -382,7 +449,9 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
                                 <button
                                     type="button"
                                     className="admin-variants-action"
-                                    onClick={() => openStockForm(variant, "Decrease")}
+                                    onClick={() =>
+                                        openStockForm(variant, "Decrease")
+                                    }
                                 >
                                     <ArrowDown size={15} />
                                     کاهش موجودی
@@ -444,7 +513,9 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
                                 <p className="admin-stock-current">
                                     موجودی فعلی:{" "}
                                     <strong>
-                                        {formatPrice(stockVariant.stockQuantity)}
+                                        {formatPrice(
+                                            stockVariant.stockQuantity
+                                        )}
                                     </strong>
                                 </p>
 
@@ -456,7 +527,10 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
 
                                 <div className="admin-variant-field">
                                     <label htmlFor="stock-quantity">
-                                        مقدار {stockOperation === "Increase" ? "افزایش" : "کاهش"}
+                                        مقدار{" "}
+                                        {stockOperation === "Increase"
+                                            ? "افزایش"
+                                            : "کاهش"}
                                     </label>
 
                                     <input
@@ -466,7 +540,9 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
                                         step="1"
                                         value={stockQuantity}
                                         onChange={(event) =>
-                                            setStockQuantity(event.target.value)
+                                            setStockQuantity(
+                                                event.target.value
+                                            )
                                         }
                                         autoFocus
                                         required
@@ -489,7 +565,9 @@ export default function ProductVariantsEditor({ productId, onVariantsChange }) {
                                     className="admin-variant-btn admin-variant-btn--primary"
                                     disabled={stockSaving}
                                 >
-                                    {stockSaving ? "در حال ثبت..." : "ثبت تغییر موجودی"}
+                                    {stockSaving
+                                        ? "در حال ثبت..."
+                                        : "ثبت تغییر موجودی"}
                                 </button>
                             </div>
                         </form>

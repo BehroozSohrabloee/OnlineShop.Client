@@ -2261,6 +2261,9 @@ img {
 
 /* Category Form Modal */
 
+
+/* Category Form Modal */
+
 .admin-modal-backdrop {
     position: fixed;
     inset: 0;
@@ -2277,7 +2280,9 @@ img {
     width: 100%;
     max-width: 560px;
     max-height: calc(100vh - 40px);
-    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     background: white;
     border-radius: 14px;
     box-shadow: 0 20px 60px rgba(15, 23, 42, .2);
@@ -2287,6 +2292,7 @@ img {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
+    flex-shrink: 0;
     padding: 23px;
     border-bottom: 1px solid #e5e7eb;
 }
@@ -2314,11 +2320,22 @@ img {
     cursor: pointer;
 }
 
+.admin-category-modal form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
 .admin-modal-body {
     display: flex;
     flex-direction: column;
     gap: 19px;
     padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
 }
 
 .admin-form-group {
@@ -2393,8 +2410,10 @@ img {
     display: flex;
     justify-content: flex-start;
     gap: 10px;
+    flex-shrink: 0;
     padding: 18px 24px;
     border-top: 1px solid #e5e7eb;
+    background: white;
 }
 
 .admin-secondary-button {
@@ -2406,6 +2425,12 @@ img {
     font-family: inherit;
     font-size: 12px;
     cursor: pointer;
+
+    align-items: center;
+    justify-content: center;
+
+
+
 }
 
 .admin-modal-footer button:disabled {
@@ -2431,6 +2456,7 @@ img {
         padding: 15px 18px;
     }
 }
+
 
 
 /* Public Categories Page */

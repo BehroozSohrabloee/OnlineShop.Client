@@ -87,8 +87,8 @@ function mapCategoryProducts(products, category) {
             ...product,
             id: product.id,
             name: product.name,
-            image: imageUrl
-                ? resolveImageUrl(imageUrl)
+            image: product.primaryImageUrl
+                ? resolveImageUrl(product.primaryImageUrl)
                 : fallbackImage,
             category:
                 product.categoryName ||

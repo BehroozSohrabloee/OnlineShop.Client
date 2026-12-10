@@ -1,0 +1,253 @@
+
+/* ==============================
+   Global Toast Notifications
+============================== */
+
+.app-toast-container {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 2000;
+    width: min(390px, calc(100vw - 30px));
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    direction: rtl;
+    pointer-events: none;
+}
+
+.app-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-right: 4px solid #2563eb;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.12);
+    pointer-events: auto;
+    animation: app-toast-enter 0.25s ease;
+}
+
+.app-toast-success {
+    border-right-color: #16a34a;
+}
+
+.app-toast-error {
+    border-right-color: #dc2626;
+}
+
+.app-toast-warning {
+    border-right-color: #d97706;
+}
+
+.app-toast-info {
+    border-right-color: #2563eb;
+}
+
+.app-toast-icon {
+    flex-shrink: 0;
+    display: flex;
+    padding-top: 2px;
+    color: #2563eb;
+}
+
+.app-toast-success .app-toast-icon {
+    color: #16a34a;
+}
+
+.app-toast-error .app-toast-icon {
+    color: #dc2626;
+}
+
+.app-toast-warning .app-toast-icon {
+    color: #d97706;
+}
+
+.app-toast-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.app-toast-content strong {
+    display: block;
+    color: #1e293b;
+    font-size: 13px;
+    margin-bottom: 6px;
+}
+
+.app-toast-content p {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.9;
+    overflow-wrap: anywhere;
+}
+
+.app-toast-close {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #94a3b8;
+    cursor: pointer;
+}
+
+.app-toast-close:hover {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+@keyframes app-toast-enter {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* ==============================
+   Global Confirmation Dialog
+============================== */
+
+.app-confirm-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.5);
+    direction: rtl;
+}
+
+.app-confirm-dialog {
+    width: min(420px, 100%);
+    padding: 28px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(15, 23, 42, 0.2);
+    text-align: center;
+    animation: app-confirm-enter 0.2s ease;
+}
+
+.app-confirm-icon {
+    width: 55px;
+    height: 55px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 18px;
+    border-radius: 50%;
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.app-confirm-icon.danger {
+    background: #fef2f2;
+    color: #dc2626;
+}
+
+.app-confirm-dialog h3 {
+    color: #1e293b;
+    font-size: 17px;
+    margin-bottom: 12px;
+}
+
+.app-confirm-dialog p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 2;
+    overflow-wrap: anywhere;
+}
+
+.app-confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.app-confirm-actions button {
+    min-width: 110px;
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.app-confirm-cancel {
+    border: 1px solid #e2e8f0;
+    background: #fff;
+    color: #64748b;
+}
+
+.app-confirm-cancel:hover {
+    background: #f8fafc;
+}
+
+.app-confirm-submit {
+    border: 1px solid #2563eb;
+    background: #2563eb;
+    color: #fff;
+}
+
+.app-confirm-submit:hover {
+    background: #1d4ed8;
+}
+
+.app-confirm-submit.danger {
+    border-color: #dc2626;
+    background: #dc2626;
+}
+
+.app-confirm-submit.danger:hover {
+    background: #b91c1c;
+}
+
+@keyframes app-confirm-enter {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .app-toast-container {
+        top: 12px;
+        left: 15px;
+        width: calc(100vw - 30px);
+    }
+
+    .app-toast {
+        padding: 13px;
+    }
+
+    .app-confirm-dialog {
+        padding: 23px 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-toast,
+    .app-confirm-dialog {
+        animation: none;
+    }
+}

@@ -18,6 +18,7 @@ import ProductVariants from "../../components/products/ProductVariants";
 import { sampleProductDetails } from "../../data/sampleProductDetails";
 import { getProductById } from "../../services/api/productService";
 import { useCart } from "../../context/CartContext";
+import { useNotification } from "../../context/NotificationContext";
 import { resolveImageUrl } from "../../utils/imageUrl";
 
 
@@ -70,6 +71,7 @@ function mapProductDetails(data) {
 function ProductDetailsPage() {
     const { productId } = useParams();
     const { addToCart } = useCart();
+    const { notify } = useNotification();
 
     const [product, setProduct] = useState(null);
     const [selectedVariantId, setSelectedVariantId] = useState("");
@@ -207,7 +209,7 @@ function ProductDetailsPage() {
 
             await addToCart(product, selectedVariant, quantity);
 
-            alert("محصول با موفقیت به سبد خرید اضافه شد.");
+            notify.success("محصول با موفقیت به سبد خرید اضافه شد.");
         } catch (err) {
             setCartError(err.message || "افزودن محصول به سبد خرید ناموفق بود.");
         } finally {

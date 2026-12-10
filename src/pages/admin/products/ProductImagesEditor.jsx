@@ -20,11 +20,13 @@ import {
 
 import "./ProductImagesEditor.css";
 import { resolveImageUrl } from "../../../utils/imageUrl";
+import { useNotification } from "../../../context/NotificationContext";
 
 const MAX_FILE_SIZE = 6 * 1024 * 1024;
 
 const getErrorMessage = (error, fallback) =>
     error?.response?.data?.message ||
+    error?.response?.data?.Message ||
     error?.response?.data?.title ||
     error?.response?.data?.description ||
     error?.response?.data?.Description ||
@@ -35,6 +37,8 @@ export default function ProductImagesEditor({
     productId,
     variants = [],
 }) {
+    const { notify, confirm } = useNotification();
+
     const fileInputRef = useRef(null);
 
     const [selectedVariantId, setSelectedVariantId] = useState("");
@@ -42,7 +46,6 @@ export default function ProductImagesEditor({
     const [loading, setLoading] = useState(false);
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState("");
-    const [success, setSuccess] = useState("");
 
     const [selectedFile, setSelectedFile] = useState(null);
     const [previewUrl, setPreviewUrl] = useState("");
@@ -60,7 +63,6 @@ export default function ProductImagesEditor({
         try {
             setLoading(true);
             setError("");
-            setSuccess("");
 
             const data = await getProductImages(
                 productId,
@@ -114,7 +116,6 @@ export default function ProductImagesEditor({
         const file = event.target.files?.[0];
 
         setError("");
-        setSuccess("");
 
         if (!file) return;
 
@@ -144,7 +145,6 @@ export default function ProductImagesEditor({
         try {
             setUploading(true);
             setError("");
-            setSuccess("");
 
             await uploadProductImage(productId, {
                 file: selectedFile,
@@ -161,11 +161,11 @@ export default function ProductImagesEditor({
 
             resetUploadForm();
 
-            setSuccess("تصویر با موفقیت بارگذاری شد.");
+            notify.success("تصویر با موفقیت بارگذاری شد.");
 
             await loadImages();
         } catch (err) {
-            setError(
+            notify.error(
                 getErrorMessage(
                     err,
                     "بارگذاری تصویر با خطا مواجه شد."
@@ -180,7 +180,6 @@ export default function ProductImagesEditor({
         try {
             setSavingImageId(image.id);
             setError("");
-            setSuccess("");
 
             await updateProductImage(
                 productId,
@@ -193,11 +192,11 @@ export default function ProductImagesEditor({
                 }
             );
 
-            setSuccess("اطلاعات تصویر ذخیره شد.");
+            notify.success("اطلاعات تصویر با موفقیت ذخیره شد.");
 
             await loadImages();
         } catch (err) {
-            setError(
+            notify.error(
                 getErrorMessage(
                     err,
                     "ذخیره اطلاعات تصویر با خطا مواجه شد."
@@ -219,6 +218,8 @@ export default function ProductImagesEditor({
     };
 
     const handleSetPrimary = async (image) => {
+        if (image.isPrimary) return;
+
         await handleSaveImage({
             ...image,
             isPrimary: true,
@@ -226,16 +227,19 @@ export default function ProductImagesEditor({
     };
 
     const handleDelete = async (image) => {
-        const confirmed = window.confirm(
-            "آیا از حذف این تصویر اطمینان دارید؟"
-        );
+        const confirmed = await confirm({
+            title: "حذف تصویر",
+            message: "آیا از حذف این تصویر اطمینان دارید؟",
+            confirmText: "بله، حذف شود",
+            cancelText: "انصراف",
+            danger: true,
+        });
 
         if (!confirmed) return;
 
         try {
             setDeletingImageId(image.id);
             setError("");
-            setSuccess("");
 
             await deleteProductImage(productId, image.id);
 
@@ -243,9 +247,9 @@ export default function ProductImagesEditor({
                 current.filter((item) => item.id !== image.id)
             );
 
-            setSuccess("تصویر حذف شد.");
+            notify.success("تصویر با موفقیت حذف شد.");
         } catch (err) {
-            setError(
+            notify.error(
                 getErrorMessage(
                     err,
                     "حذف تصویر با خطا مواجه شد."
@@ -279,7 +283,6 @@ export default function ProductImagesEditor({
 
         setImages(updatedImages);
         setError("");
-        setSuccess("");
 
         try {
             for (const image of updatedImages) {
@@ -295,11 +298,11 @@ export default function ProductImagesEditor({
                 );
             }
 
-            setSuccess("ترتیب تصاویر تغییر کرد.");
+            notify.success("ترتیب تصاویر با موفقیت تغییر کرد.");
         } catch (err) {
             setImages(previousImages);
 
-            setError(
+            notify.error(
                 getErrorMessage(
                     err,
                     "تغییر ترتیب تصاویر با خطا مواجه شد."
@@ -369,12 +372,6 @@ export default function ProductImagesEditor({
             {error && (
                 <div className="admin-images__message admin-images__message--error">
                     {error}
-                </div>
-            )}
-
-            {success && (
-                <div className="admin-images__message admin-images__message--success">
-                    {success}
                 </div>
             )}
 
@@ -547,7 +544,10 @@ export default function ProductImagesEditor({
                                         onClick={() =>
                                             handleMoveImage(index, -1)
                                         }
-                                        disabled={index === 0 || savingImageId !== null}
+                                        disabled={
+                                            index === 0 ||
+                                            savingImageId !== null
+                                        }
                                         title="انتقال به بالا"
                                     >
                                         <ArrowUp size={16} />
