@@ -6,6 +6,7 @@ import {
     useEffect,
     useMemo,
     useState,
+     useState
 } from "react";
 
 import { cartService } from "../services/api/cartService";
@@ -55,6 +56,7 @@ function mapCartResponse(cart) {
 
 export function CartProvider({ children }) {
     const { user, isAuthenticated } = useAuth();
+    const mergeRequestsRef = useRef(new Map());
 
     // تشخیص کاربران مدیریتی
     const isAdmin = isAuthenticated && hasAdminRole(user);
@@ -123,7 +125,7 @@ export function CartProvider({ children }) {
         async (id) => {
             if (isAdmin) {
                 throw new Error("سبد خرید برای کاربران مدیریتی فعال نیست.");
-            }
+            }guestCartId
 
             const cart = await cartService.getCart(id);
             applyCart(cart);
@@ -132,6 +134,16 @@ export function CartProvider({ children }) {
         [applyCart, isAdmin]
     );
 
+    const mergeGuestCartOnce = useCallback(async (guestCartId) => {
+        if (!mergeRequestsRef.current.has(guestCartId)) {
+            const request = cartService.mergeGuestCart(guestCartId);
+
+            mergeRequestsRef.current.set(guestCartId, request);
+        }
+
+        return mergeRequestsRef.current.get(guestCartId);
+    }, []);
+   
     // بارگذاری سبد متعلق به کاربر فعلی
     useEffect(() => {
         let cancelled = false;
@@ -176,9 +188,7 @@ export function CartProvider({ children }) {
                     // اگر مشتری وارد شده و سبد مهمان دارد، ابتدا ادغام می‌کنیم.
                     if (guestCartId) {
                         try {
-                            const result = await cartService.mergeGuestCart(
-                                guestCartId
-                            );
+                            const result = await mergeGuestCartOnce(guestCartId);
 
                             if (cancelled) return;
 
