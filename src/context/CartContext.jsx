@@ -6,7 +6,7 @@ import {
     useEffect,
     useMemo,
     useState,
-     useState
+    useRef
 } from "react";
 
 import { cartService } from "../services/api/cartService";
@@ -125,7 +125,7 @@ export function CartProvider({ children }) {
         async (id) => {
             if (isAdmin) {
                 throw new Error("سبد خرید برای کاربران مدیریتی فعال نیست.");
-            }guestCartId
+            }
 
             const cart = await cartService.getCart(id);
             applyCart(cart);
@@ -134,14 +134,21 @@ export function CartProvider({ children }) {
         [applyCart, isAdmin]
     );
 
-    const mergeGuestCartOnce = useCallback(async (guestCartId) => {
-        if (!mergeRequestsRef.current.has(guestCartId)) {
-            const request = cartService.mergeGuestCart(guestCartId);
+    const mergeGuestCartOnce = useCallback((guestCartId) => {
+        const requests = mergeRequestsRef.current;
 
-            mergeRequestsRef.current.set(guestCartId, request);
+        if (!requests.has(guestCartId)) {
+            const request = cartService
+                .mergeGuestCart(guestCartId)
+                .catch((error) => {
+                    requests.delete(guestCartId);
+                    throw error;
+                });
+
+            requests.set(guestCartId, request);
         }
 
-        return mergeRequestsRef.current.get(guestCartId);
+        return requests.get(guestCartId);
     }, []);
    
     // بارگذاری سبد متعلق به کاربر فعلی
@@ -284,6 +291,7 @@ export function CartProvider({ children }) {
         storageKey,
         isAuthenticated,
         isAdmin,
+        mergeGuestCartOnce,
     ]);
 
     // ایجاد یا دریافت سبد خرید
