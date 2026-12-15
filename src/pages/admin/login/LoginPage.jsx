@@ -1,129 +1,199 @@
 
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
-import { LockKeyhole, UserRound, LogIn } from "lucide-react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, LockKeyhole, Phone } from "lucide-react";
 
 import { useAuth } from "../../../context/AuthContext";
 import "./LoginPage.css";
 
 function LoginPage() {
-    const { login, isAuthenticated, hasRole, loading } = useAuth();
+    const { login, loading } = useAuth();
 
     const navigate = useNavigate();
     const location = useLocation();
 
-    const [identifier, setIdentifier] = useState("");
-    const [password, setPassword] = useState("");
+    const [formData, setFormData] = useState({
+        identifier: "",
+        password: "",
+    });
+
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState("");
 
-    const from = location.state?.from?.pathname || "/admin";
+    // مسیری که کاربر قبل از ورود قصد رفتن به آن را داشته است.
+    const redirectTo = location.state?.from;
 
-    if (isAuthenticated) {
-        if (hasRole("Admin") || hasRole("SuperAdmin")) {
-            return <Navigate to={from} replace />;
-        }
-
-        return (
-            <div className="admin-login">
-                <div className="admin-login__card">
-                    <h2>دسترسی غیرمجاز</h2>
-                    <p>حساب کاربری شما مجوز ورود به پنل مدیریت را ندارد.</p>
-                    <button
-                        type="button"
-                        onClick={() => navigate("/")}
-                        className="admin-login__button"
-                    >
-                        بازگشت به فروشگاه
-                    </button>
-                </div>
-            </div>
+    // جلوگیری از بازگشت مستقیم به جزئیات سفارش قبلی
+    const isOrderDetailsPath =
+        /^\/account\/orders\/[^/]+\/?$/.test(
+            redirectTo?.pathname ?? ""
         );
-    }
+
+    const redirectPath =
+        redirectTo?.pathname && !isOrderDetailsPath
+            ? `${redirectTo.pathname}${redirectTo.search || ""}${redirectTo.hash || ""}`
+            : "/account/orders";
+
+    const handleChange = (event) => {
+        const { name, value } = event.target;
+
+        setFormData((previous) => ({
+            ...previous,
+            [name]: value,
+        }));
+
+        setError("");
+    };
 
     const handleSubmit = async (event) => {
         event.preventDefault();
         setError("");
 
+        if (!formData.identifier.trim() || !formData.password) {
+            setError("لطفاً شماره موبایل یا ایمیل و رمز عبور را وارد کنید.");
+            return;
+        }
+
         try {
-            const loggedInUser = await login({
-                identifier: identifier.trim(),
-                password,
+            const user = await login({
+                identifier: formData.identifier.trim(),
+                password: formData.password,
             });
 
-            const isAdmin = loggedInUser.roles?.some((role) =>
-                ["admin", "superadmin"].includes(role.toLowerCase())
+            // بررسی نقش مدیر بدون حساسیت به بزرگی و کوچکی حروف
+            const isAdmin = user.roles?.some((role) =>
+                ["admin", "superadmin"].includes(
+                    role.toLowerCase()
+                )
             );
 
-            if (!isAdmin) {
-                setError("این حساب کاربری دسترسی ورود به پنل مدیریت را ندارد.");
+            if (isAdmin) {
+                navigate("/admin", { replace: true });
                 return;
             }
 
-            navigate(from, { replace: true });
-        } catch (err) {
-            const message =
-                err.response?.data?.message ||
-                err.response?.data?.title ||
-                "نام کاربری یا رمز عبور صحیح نیست.";
+            // هدایت مشتری به مقصد معتبر
+            navigate(redirectPath, {
+                replace: true,
+                state: isOrderDetailsPath ? null : redirectTo?.state,
+            });
 
-            setError(message);
+        } catch (err) {
+            setError(
+                err.response?.data?.detail ||
+                err.response?.data?.title ||
+                err.response?.data?.message ||
+                err.message ||
+                "ورود انجام نشد. اطلاعات واردشده را بررسی کنید."
+            );
         }
     };
 
     return (
-        <div className="admin-login" dir="rtl">
-            <form className="admin-login__card" onSubmit={handleSubmit}>
-                <div className="admin-login__icon">
-                    <LockKeyhole size={28} />
-                </div>
-
-                <h1>ورود به پنل مدیریت</h1>
-                <p>برای ادامه، اطلاعات حساب مدیر را وارد کنید.</p>
-
-                <label htmlFor="identifier">نام کاربری یا ایمیل</label>
-                <div className="admin-login__input-wrapper">
-                    <UserRound size={18} />
-                    <input
-                        id="identifier"
-                        type="text"
-                        value={identifier}
-                        onChange={(event) => setIdentifier(event.target.value)}
-                        placeholder="نام کاربری یا ایمیل"
-                        autoComplete="username"
-                        required
-                    />
-                </div>
-
-                <label htmlFor="password">رمز عبور</label>
-                <div className="admin-login__input-wrapper">
-                    <LockKeyhole size={18} />
-                    <input
-                        id="password"
-                        type="password"
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                        placeholder="رمز عبور"
-                        autoComplete="current-password"
-                        required
-                    />
-                </div>
-
-                {error && (
-                    <div className="admin-login__error" role="alert">
-                        {error}
+        <main className="account-page">
+            <div className="account-card">
+                <div className="account-heading">
+                    <div className="account-icon">
+                        <LockKeyhole size={28} />
                     </div>
-                )}
 
-                <button
-                    type="submit"
-                    className="admin-login__button"
-                    disabled={loading}
-                >
-                    <LogIn size={18} />
-                    {loading ? "در حال ورود..." : "ورود"}
-                </button>
-            </form>
-        </div>
+                    <h1>ورود به حساب کاربری</h1>
+
+                    <p>
+                        برای ادامه خرید، وارد حساب کاربری خود شوید.
+                    </p>
+                </div>
+
+                <form onSubmit={handleSubmit} className="account-form">
+                    <div className="account-field">
+                        <label htmlFor="identifier">
+                            شماره موبایل یا ایمیل
+                        </label>
+
+                        <div className="account-input-wrapper">
+                            <Phone size={19} />
+
+                            <input
+                                id="identifier"
+                                name="identifier"
+                                type="text"
+                                value={formData.identifier}
+                                onChange={handleChange}
+                                placeholder="شماره موبایل یا ایمیل"
+                                autoComplete="username"
+                                disabled={loading}
+                                required
+                            />
+                        </div>
+                    </div>
+
+                    <div className="account-field">
+                        <label htmlFor="password">
+                            رمز عبور
+                        </label>
+
+                        <div className="account-input-wrapper">
+                            <LockKeyhole size={19} />
+
+                            <input
+                                id="password"
+                                name="password"
+                                type={showPassword ? "text" : "password"}
+                                value={formData.password}
+                                onChange={handleChange}
+                                placeholder="رمز عبور خود را وارد کنید"
+                                autoComplete="current-password"
+                                disabled={loading}
+                                required
+                            />
+
+                            <button
+                                type="button"
+                                className="account-password-toggle"
+                                onClick={() =>
+                                    setShowPassword((previous) => !previous)
+                                }
+                                aria-label={
+                                    showPassword
+                                        ? "مخفی کردن رمز عبور"
+                                        : "نمایش رمز عبور"
+                                }
+                            >
+                                {showPassword
+                                    ? <EyeOff size={19} />
+                                    : <Eye size={19} />
+                                }
+                            </button>
+                        </div>
+                    </div>
+
+                    {error && (
+                        <div className="account-error" role="alert">
+                            {error}
+                        </div>
+                    )}
+
+                    <button
+                        type="submit"
+                        className="account-submit"
+                        disabled={loading}
+                    >
+                        {loading ? "در حال ورود..." : "ورود به حساب"}
+                    </button>
+                </form>
+
+                <div className="account-footer">
+                    <span>حساب کاربری ندارید؟</span>
+
+                    <Link
+                        to="/register"
+                        state={location.state}
+                    >
+                        ثبت‌نام کنید
+                    </Link>
+                </div>
+            </div>
+        </main>
     );
 }
 

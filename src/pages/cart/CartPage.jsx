@@ -25,6 +25,11 @@ export default function CartPage() {
   const [actionError, setActionError] = useState("");
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
+  const hasUnavailableItems = cartItems.some(
+    (item) =>
+        !item.isAvailable ||
+        item.quantity > item.stockQuantity
+  );
 
   const formatPrice = (price) =>
     new Intl.NumberFormat("fa-IR").format(price) + " تومان";
@@ -147,6 +152,14 @@ export default function CartPage() {
           </button>
         </div>
 
+        {hasUnavailableItems && (
+          <p className="error-message">
+            بعضی از کالاهای سبد خرید ناموجود هستند یا تعداد انتخاب‌شده
+            بیشتر از موجودی فعلی آن‌هاست. لطفاً سبد خرید را اصلاح کنید.
+          </p>
+        )}
+
+
         <aside className="cart-summary">
           <h2>خلاصه سفارش</h2>
 
@@ -174,7 +187,7 @@ export default function CartPage() {
           <button
             type="button"
             className="checkout-button"
-            disabled={cartItems.length === 0 || loading || actionLoading}
+            disabled={cartItems.length === 0 || loading || actionLoading || hasUnavailableItems}
             onClick={handleContinueCheckout}
           >
             ادامه فرایند خرید

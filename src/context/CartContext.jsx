@@ -51,6 +51,7 @@ function mapCartResponse(cart) {
         originalPrice: Number(item.originalPrice ?? item.unitPrice ?? 0),
         quantity: Number(item.quantity ?? 0),
         stockQuantity: Number(item.stockQuantity ?? 0),
+        isAvailable: Boolean(item.isAvailable),
     }));
 }
 

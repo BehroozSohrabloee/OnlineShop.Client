@@ -1,3 +1,4 @@
+
 import { Trash2 } from "lucide-react";
 
 export default function CartItem({
@@ -7,9 +8,34 @@ export default function CartItem({
   onRemove,
   formatPrice,
 }) {
+  const hasInsufficientStock =
+    item.isAvailable &&
+    item.quantity > item.stockQuantity;
+
+  const isUnavailable = !item.isAvailable;
+
   const canIncrease =
-    item.stockQuantity > 0 &&
+    item.isAvailable &&
     item.quantity < item.stockQuantity;
+
+  let availabilityStatus;
+
+  if (isUnavailable) {
+    availabilityStatus = {
+      className: "unavailable",
+      message: "این کالا ناموجود است",
+    };
+  } else if (hasInsufficientStock) {
+    availabilityStatus = {
+      className: "insufficient",
+      message: `موجودی کافی نیست؛ فقط ${item.stockQuantity} عدد موجود است`,
+    };
+  } else {
+    availabilityStatus = {
+      className: "available",
+      message: "موجود و قابل خرید",
+    };
+  }
 
   return (
     <div className="cart-item">
@@ -36,7 +62,10 @@ export default function CartItem({
           <button
             type="button"
             onClick={() =>
-              onUpdateQuantity(item.cartItemId, item.quantity - 1)
+              onUpdateQuantity(
+                item.cartItemId,
+                item.quantity - 1
+              )
             }
             disabled={actionLoading || item.quantity <= 1}
             aria-label="کاهش تعداد"
@@ -49,7 +78,10 @@ export default function CartItem({
           <button
             type="button"
             onClick={() =>
-              onUpdateQuantity(item.cartItemId, item.quantity + 1)
+              onUpdateQuantity(
+                item.cartItemId,
+                item.quantity + 1
+              )
             }
             disabled={actionLoading || !canIncrease}
             aria-label="افزایش تعداد"
@@ -59,7 +91,13 @@ export default function CartItem({
         </div>
 
         <p className="cart-stock">
-          موجودی: {item.stockQuantity} عدد
+          موجودی فعلی: {item.stockQuantity} عدد
+        </p>
+
+        <p
+          className={`cart-availability ${availabilityStatus.className}`}
+        >
+          {availabilityStatus.message}
         </p>
       </div>
 

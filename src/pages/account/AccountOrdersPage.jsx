@@ -1,6 +1,12 @@
 
-import { useCallback, useEffect, useState } from "react";
+import {
+    useCallback,
+    useEffect,
+    useState,
+} from "react";
+
 import { Link } from "react-router-dom";
+
 import {
     Package,
     Eye,
@@ -9,7 +15,11 @@ import {
     RefreshCw,
 } from "lucide-react";
 
-import { customerOrderService } from "../../services/api/customerOrderService";
+import { useAuth } from "../../context/AuthContext";
+
+import {
+    customerOrderService,
+} from "../../services/api/customerOrderService";
 
 import "./AccountOrdersPage.css";
 
@@ -79,6 +89,8 @@ function getStatus(status, paymentExpiresAt) {
 }
 
 function AccountOrdersPage() {
+    const { user } = useAuth();
+
     const [orders, setOrders] = useState([]);
     const [pageNumber, setPageNumber] = useState(1);
     const [totalPages, setTotalPages] = useState(0);
@@ -87,6 +99,14 @@ function AccountOrdersPage() {
     const [error, setError] = useState("");
 
     const loadOrders = useCallback(async () => {
+        if (!user?.id) {
+            setOrders([]);
+            setTotalPages(0);
+            setTotalCount(0);
+            setLoading(false);
+            return;
+        }
+
         try {
             setLoading(true);
             setError("");
@@ -99,6 +119,7 @@ function AccountOrdersPage() {
             setOrders(result.items ?? []);
             setTotalPages(result.totalPages ?? 0);
             setTotalCount(result.totalCount ?? 0);
+
         } catch (err) {
             setError(
                 err.response?.data?.message ||
@@ -107,9 +128,14 @@ function AccountOrdersPage() {
         } finally {
             setLoading(false);
         }
-    }, [pageNumber]);
+    }, [pageNumber, user?.id]);
 
     useEffect(() => {
+        // پاک کردن اطلاعات حساب قبلی
+        setOrders([]);
+        setTotalPages(0);
+        setTotalCount(0);
+
         loadOrders();
     }, [loadOrders]);
 
@@ -118,6 +144,7 @@ function AccountOrdersPage() {
             <div className="account-orders-header">
                 <div>
                     <h1>سفارش‌های من</h1>
+
                     <p>
                         سوابق خرید و وضعیت سفارش‌های خود را مشاهده کنید.
                     </p>
@@ -138,7 +165,10 @@ function AccountOrdersPage() {
                 <div className="account-orders-error">
                     <span>{error}</span>
 
-                    <button type="button" onClick={loadOrders}>
+                    <button
+                        type="button"
+                        onClick={loadOrders}
+                    >
                         تلاش مجدد
                     </button>
                 </div>
@@ -146,7 +176,10 @@ function AccountOrdersPage() {
 
             <div className="account-orders-summary">
                 <span>تعداد کل سفارش‌ها</span>
-                <strong>{formatPrice(totalCount)}</strong>
+
+                <strong>
+                    {formatPrice(totalCount)}
+                </strong>
             </div>
 
             <div className="account-orders-table-wrapper">
@@ -179,6 +212,7 @@ function AccountOrdersPage() {
                                     className="account-orders-empty"
                                 >
                                     <Package size={32} />
+
                                     <span>
                                         هنوز سفارشی ثبت نکرده‌اید.
                                     </span>

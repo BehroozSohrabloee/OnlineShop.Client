@@ -3063,3 +3063,22 @@ img {
     outline: 2px solid #dc2626;
     outline-offset: 2px;
 }
+
+
+.cart-availability {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.cart-availability.available {
+    color: #16a34a;
+}
+
+.cart-availability.unavailable {
+    color: #dc2626;
+}
+
+.cart-availability.insufficient {
+    color: #d97706;
+}

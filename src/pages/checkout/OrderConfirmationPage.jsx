@@ -102,7 +102,7 @@ export default function OrderConfirmationPage() {
 
         try {
             const payment =
-                await orderService.initiatePayment(orderId);
+                await orderService.initiatePayment(order.orderId);
 
             if (!payment?.isSuccess || !payment?.paymentUrl) {
                 throw new Error(
@@ -129,6 +129,9 @@ export default function OrderConfirmationPage() {
 
     // انتقال به صفحه ورود در صورت عدم احراز هویت
     const handlePayment = () => {
+         console.log("Order object:", order);
+         console.log("Order ID:", order?.id);
+       
         if (!isAuthenticated) {
             navigate("/login", {
                 state: {
